@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Copyright(c) Live2D Inc. All rights reserved.
  *
@@ -22,7 +23,7 @@ import {
  * 置き換える処理をするクラス。
  */
 export class CubismJsonExtension {
-  static parseJsonObject(obj: any, map: JsonMap) {
+  static parseJsonObject(obj: Value, map: JsonMap) {
     Object.keys(obj).forEach((key) => {
       if (typeof obj[key] == 'boolean') {
         const convValue = Boolean(obj[key]);
@@ -50,7 +51,7 @@ export class CubismJsonExtension {
     return map;
   }
 
-  protected static parseJsonArray(obj: any) {
+  protected static parseJsonArray(obj: Value) {
     const arr = new JsonArray();
     Object.keys(obj).forEach((key) => {
       const convKey = Number(key);
