@@ -1,15 +1,12 @@
 /* eslint-disable no-shadow */
 // import { StrictMode } from 'react';
-import { Box, Flex, ChakraProvider, defaultSystem } from "@chakra-ui/react";
-import { useState, useEffect, useRef } from "react";
+import { Box, ChakraProvider, defaultSystem } from "@chakra-ui/react";
+import { useEffect, useRef } from "react";
 // import Canvas from './components/canvas/canvas'; // Likely unused now
-import Sidebar from "./components/sidebar/sidebar";
-import Footer from "./components/footer/footer";
 import { AiStateProvider } from "./context/ai-state-context";
 import { Live2DConfigProvider } from "./context/live2d-config-context";
 import { SubtitleProvider } from "./context/subtitle-context";
 import { BgUrlProvider } from "./context/bgurl-context";
-import { layoutStyles } from "./layout";
 import WebSocketHandler from "./services/websocket-handler";
 import { CameraProvider } from "./context/camera-context";
 import { ChatHistoryProvider } from "./context/chat-history-context";
@@ -26,14 +23,10 @@ import { BrowserProvider } from "./context/browser-context";
 import { AvatarRendererProvider } from "./context/avatar-renderer-context";
 // eslint-disable-next-line import/no-extraneous-dependencies, import/newline-after-import
 import "@chatscope/chat-ui-kit-styles/dist/default/styles.min.css";
-import Background from "./components/canvas/background";
-import WebSocketStatus from "./components/canvas/ws-status";
-import Subtitle from "./components/canvas/subtitle";
 import { ModeProvider, useMode } from "./context/mode-context";
+import { ConsoleShell } from "./components/console/console-shell";
 
 function AppContent(): JSX.Element {
-  const [showSidebar, setShowSidebar] = useState(true);
-  const [isFooterCollapsed, setIsFooterCollapsed] = useState(false);
   const { mode } = useMode();
   const isElectron = window.api !== undefined;
   const live2dContainerRef = useRef<HTMLDivElement>(null);
@@ -66,22 +59,6 @@ function AppContent(): JSX.Element {
     pointerEvents: "auto" as const,
   };
 
-  // Define styles specifically for the "window" mode, using responsive syntax
-  const getResponsiveLive2DWindowStyle = (sidebarVisible: boolean) => ({
-    ...live2dBaseStyle,
-    top: isElectron ? "30px" : "0px",
-    height: `calc(100% - ${isElectron ? "30px" : "0px"})`,
-    zIndex: 5, // Ensure it's layered correctly below UI but above background
-    left: {
-      base: "0px", // Column layout (base): Start from left edge
-      md: sidebarVisible ? "440px" : "24px", // Row layout (md+): Offset by sidebar width
-    },
-    width: {
-      base: "100%", // Column layout (base): Full width
-      md: `calc(100% - ${sidebarVisible ? "440px" : "24px"})`, // Row layout (md+): Adjust width based on sidebar
-    },
-  });
-
   // Define styles specifically for the "pet" mode
   const live2dPetStyle = {
     ...live2dBaseStyle,
@@ -94,64 +71,25 @@ function AppContent(): JSX.Element {
 
   return (
     <>
-      <Box
-        ref={live2dContainerRef}
-        // Apply styles conditionally based on mode
-        // Use the function to get dynamic responsive styles for window mode
-        {...(mode === "window"
-          ? getResponsiveLive2DWindowStyle(showSidebar)
-          : live2dPetStyle)}
-      >
-        <Live2D />
-      </Box>
-
       {/* Conditional Rendering of Window UI */}
       {mode === "window" && (
         <>
           {isElectron && <TitleBar />}
-          {/* Apply styles by spreading */}
-          <Flex {...layoutStyles.appContainer}>
-            <Box
-              {...layoutStyles.sidebar}
-              {...(!showSidebar && { width: "24px" })}
-            >
-              <Sidebar
-                isCollapsed={!showSidebar}
-                onToggle={() => setShowSidebar(!showSidebar)}
-              />
-            </Box>
-            <Box {...layoutStyles.mainContent}>
-              <Background />
-              <Box position="absolute" top="20px" left="20px" zIndex={10}>
-                <WebSocketStatus />
-              </Box>
-              <Box
-                position="absolute"
-                bottom={isFooterCollapsed ? "39px" : "135px"}
-                left="50%"
-                transform="translateX(-50%)"
-                zIndex={10}
-                width="60%"
-              >
-                <Subtitle />
-              </Box>
-              <Box
-                {...layoutStyles.footer}
-                zIndex={10}
-                {...(isFooterCollapsed && layoutStyles.collapsedFooter)}
-              >
-                <Footer
-                  isCollapsed={isFooterCollapsed}
-                  onToggle={() => setIsFooterCollapsed(!isFooterCollapsed)}
-                />
-              </Box>
-            </Box>
-          </Flex>
+          <Box mt={isElectron ? "30px" : "0"} h={isElectron ? "calc(100vh - 30px)" : "100vh"}>
+            <ConsoleShell />
+          </Box>
         </>
       )}
 
       {/* Conditional Rendering of Pet Mode UI */}
-      {mode === "pet" && <InputSubtitle />}
+      {mode === "pet" && (
+        <>
+          <Box ref={live2dContainerRef} {...live2dPetStyle}>
+            <Live2D />
+          </Box>
+          <InputSubtitle />
+        </>
+      )}
     </>
   );
 }
