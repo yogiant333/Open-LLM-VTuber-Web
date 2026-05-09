@@ -18,6 +18,7 @@ interface UseLive2DResizeProps {
   containerRef: RefObject<HTMLDivElement>;
   modelInfo?: ModelInfo;
   showSidebar?: boolean; // Sidebar collapse state
+  stageMode?: boolean;
 }
 
 /**
@@ -47,9 +48,10 @@ export const useLive2DResize = ({
   containerRef,
   modelInfo,
   showSidebar,
+  stageMode = false,
 }: UseLive2DResizeProps) => {
   const { mode } = useMode();
-  const isPet = mode === 'pet';
+  const isPet = mode === 'pet' && !stageMode;
   const animationFrameIdRef = useRef<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isResizingRef = useRef<boolean>(false);

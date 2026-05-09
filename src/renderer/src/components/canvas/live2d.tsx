@@ -15,23 +15,25 @@ import { useMode } from "@/context/mode-context";
 
 interface Live2DProps {
   showSidebar?: boolean;
+  stageMode?: boolean;
 }
 
 export const Live2D = memo(
-  ({ showSidebar }: Live2DProps): JSX.Element => {
+  ({ showSidebar, stageMode = false }: Live2DProps): JSX.Element => {
     const { forceIgnoreMouse } = useForceIgnoreMouse();
     const { modelInfo } = useLive2DConfig();
     const { mode } = useMode();
     const internalContainerRef = useRef<HTMLDivElement>(null);
     const { aiState } = useAiState();
     const { resetExpression } = useLive2DExpression();
-    const isPet = mode === 'pet';
+    const isPet = mode === 'pet' && !stageMode;
 
     // Get canvasRef from useLive2DResize
     const { canvasRef } = useLive2DResize({
       containerRef: internalContainerRef,
       modelInfo,
       showSidebar,
+      stageMode,
     });
 
     // Pass canvasRef to useLive2DModel
@@ -78,6 +80,10 @@ export const Live2D = memo(
     // }, [setExpression]);
 
     const handlePointerDown = (e: React.PointerEvent) => {
+      if (stageMode) {
+        return;
+      }
+
       handlers.onMouseDown(e);
     };
 
@@ -107,7 +113,7 @@ export const Live2D = memo(
         }}
         onPointerDown={handlePointerDown}
         onContextMenu={handleContextMenu}
-        {...handlers}
+        {...(!stageMode ? handlers : {})}
       >
         <canvas
           id="canvas"
