@@ -21,6 +21,7 @@ import { useLocalStorage } from '@/hooks/utils/use-local-storage';
 import { useGroup } from '@/context/group-context';
 import { useInterrupt } from '@/hooks/utils/use-interrupt';
 import { useBrowser } from '@/context/browser-context';
+import { useAvatarRenderer } from '@/context/avatar-renderer-context';
 
 function WebSocketHandler({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
@@ -30,7 +31,14 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
   const { aiState, setAiState, backendSynthComplete, setBackendSynthComplete } = useAiState();
   const { setModelInfo } = useLive2DConfig();
   const { setSubtitleText } = useSubtitle();
-  const { clearResponse, setForceNewMessage, appendHumanMessage, appendOrUpdateToolCallMessage } = useChatHistory();
+  const {
+    clearResponse,
+    setForceNewMessage,
+    appendHumanMessage,
+    appendAIMessage,
+    appendResponse,
+    appendOrUpdateToolCallMessage,
+  } = useChatHistory();
   const { addAudioTask } = useAudioTask();
   const bgUrlContext = useBgUrl();
   const { confUid, setConfName, setConfUid, setConfigFiles } = useConfig();
@@ -40,6 +48,10 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
   const autoStartMicOnConvEndRef = useRef(autoStartMicOnConvEnd);
   const { interrupt } = useInterrupt();
   const { setBrowserViewData } = useBrowser();
+  const {
+    mode: avatarMode,
+    consumeLiveTalkingAudio,
+  } = useAvatarRenderer();
 
   useEffect(() => {
     autoStartMicOnConvEndRef.current = autoStartMicOnConvEnd;
@@ -155,6 +167,33 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
       case 'audio':
         if (aiState === 'interrupted' || aiState === 'listening') {
           console.log('Audio playback intercepted. Sentence:', message.display_text?.text);
+        } else if (avatarMode === 'livetalking') {
+          audioTaskQueue.addTask(async () => {
+            if (message.display_text) {
+              appendResponse(message.display_text.text);
+              appendAIMessage(
+                message.display_text.text,
+                message.display_text.name,
+                message.display_text.avatar,
+              );
+              if (!message.forwarded) {
+                wsService.sendMessage({
+                  type: "audio-play-start",
+                  display_text: message.display_text,
+                  forwarded: true,
+                });
+              }
+            }
+
+            await consumeLiveTalkingAudio({
+              type: 'audio',
+              audio: message.audio,
+              volumes: message.volumes,
+              slice_length: message.slice_length,
+              display_text: message.display_text,
+              actions: message.actions,
+            });
+          });
         } else {
           console.log("actions", message.actions);
           addAudioTask({
@@ -289,7 +328,7 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
       default:
         console.warn('Unknown message type:', message.type);
     }
-  }, [aiState, addAudioTask, appendHumanMessage, baseUrl, bgUrlContext, setAiState, setConfName, setConfUid, setConfigFiles, setCurrentHistoryUid, setHistoryList, setMessages, setModelInfo, setSubtitleText, startMic, stopMic, setSelfUid, setGroupMembers, setIsOwner, backendSynthComplete, setBackendSynthComplete, clearResponse, handleControlMessage, appendOrUpdateToolCallMessage, interrupt, setBrowserViewData, t]);
+  }, [aiState, addAudioTask, appendAIMessage, appendHumanMessage, appendResponse, avatarMode, baseUrl, bgUrlContext, consumeLiveTalkingAudio, setAiState, setConfName, setConfUid, setConfigFiles, setCurrentHistoryUid, setHistoryList, setMessages, setModelInfo, setSubtitleText, startMic, stopMic, setSelfUid, setGroupMembers, setIsOwner, backendSynthComplete, setBackendSynthComplete, clearResponse, handleControlMessage, appendOrUpdateToolCallMessage, interrupt, setBrowserViewData, t]);
 
   useEffect(() => {
     wsService.connect(wsUrl);

@@ -179,20 +179,20 @@ function AppWithGlobalStyles(): JSX.Element {
                 <ProactiveSpeakProvider>
                   <Live2DConfigProvider>
                     <SubtitleProvider>
-                      <VADProvider>
-                        <BgUrlProvider>
-                          <GroupProvider>
-                            <BrowserProvider>
-                              <AvatarRendererProvider>
+                      <AvatarRendererProvider>
+                        <VADProvider>
+                          <BgUrlProvider>
+                            <GroupProvider>
+                              <BrowserProvider>
                                 <WebSocketHandler>
                                   <Toaster />
                                   <AppContent />
                                 </WebSocketHandler>
-                              </AvatarRendererProvider>
-                            </BrowserProvider>
-                          </GroupProvider>
-                        </BgUrlProvider>
-                      </VADProvider>
+                              </BrowserProvider>
+                            </GroupProvider>
+                          </BgUrlProvider>
+                        </VADProvider>
+                      </AvatarRendererProvider>
                     </SubtitleProvider>
                   </Live2DConfigProvider>
                 </ProactiveSpeakProvider>

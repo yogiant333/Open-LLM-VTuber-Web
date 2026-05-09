@@ -3,6 +3,7 @@ import { useWebSocket } from '@/context/websocket-context';
 import { useChatHistory } from '@/context/chat-history-context';
 import { audioTaskQueue } from '@/utils/task-queue';
 import { useSubtitle } from '@/context/subtitle-context';
+import { useAvatarRenderer } from '@/context/avatar-renderer-context';
 import { useAudioTask } from './use-audio-task';
 
 export const useInterrupt = () => {
@@ -12,12 +13,14 @@ export const useInterrupt = () => {
   // const { currentModel } = useLive2DModel();
   const { subtitleText, setSubtitleText } = useSubtitle();
   const { stopCurrentAudioAndLipSync } = useAudioTask();
+  const { interruptActiveRenderer } = useAvatarRenderer();
 
   const interrupt = (sendSignal = true) => {
     if (aiState !== 'thinking-speaking') return;
     console.log('Interrupting conversation chain');
 
     stopCurrentAudioAndLipSync();
+    interruptActiveRenderer().catch(console.error);
 
     audioTaskQueue.clearQueue();
 
