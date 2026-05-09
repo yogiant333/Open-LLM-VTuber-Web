@@ -9,19 +9,26 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import { formatDistanceToNow } from 'date-fns';
+import { enUS, zhCN } from 'date-fns/locale';
+import type { Locale } from 'date-fns';
 import { KeyboardEvent, MouseEvent } from 'react';
 import { FiPlus, FiSettings, FiTrash2 } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 import { useGroup } from '@/context/group-context';
 import type { HistoryInfo } from '@/context/websocket-context';
 import { useHistoryDrawer } from '@/hooks/sidebar/use-history-drawer';
 import { useSidebar } from '@/hooks/sidebar/use-sidebar';
 
-function formatTimestamp(timestamp: string | null) {
+function getDateLocale(language: string): Locale {
+  return language.toLowerCase().startsWith('zh') ? zhCN : enUS;
+}
+
+function formatTimestamp(timestamp: string | null, emptyText: string, locale: Locale) {
   if (!timestamp) {
-    return 'No messages';
+    return emptyText;
   }
 
-  return formatDistanceToNow(new Date(timestamp), { addSuffix: true });
+  return formatDistanceToNow(new Date(timestamp), { addSuffix: true, locale });
 }
 
 function SessionItem({
@@ -37,6 +44,9 @@ function SessionItem({
   onSelect: () => void;
   onDelete: (event: MouseEvent) => void;
 }) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = getDateLocale(i18n.language);
+
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -66,11 +76,11 @@ function SessionItem({
             {history.uid}
           </Text>
           <Text fontSize="xs" color="gray.500" lineClamp={1}>
-            {formatTimestamp(latestMessage.timestamp)}
+            {formatTimestamp(latestMessage.timestamp, t('console.sidebar.noMessages'), dateLocale)}
           </Text>
         </Box>
         <IconButton
-          aria-label="Delete session"
+          aria-label={t('console.sidebar.deleteSession')}
           size="xs"
           variant="ghost"
           colorPalette="red"
@@ -83,13 +93,14 @@ function SessionItem({
       </HStack>
 
       <Text mt="2" fontSize="sm" color="gray.600" lineClamp={2} overflowWrap="anywhere">
-        {latestMessage.content || 'No messages yet'}
+        {latestMessage.content || t('console.sidebar.noMessagesYet')}
       </Text>
     </Box>
   );
 }
 
 export function SessionSidebar({ onSettingsOpen }: { onSettingsOpen: () => void }) {
+  const { t } = useTranslation();
   const {
     historyList,
     currentHistoryUid,
@@ -120,10 +131,10 @@ export function SessionSidebar({ onSettingsOpen }: { onSettingsOpen: () => void 
         <HStack justify="space-between" gap="2">
           <Box minW="0">
             <Text fontWeight="semibold" color="gray.800" lineClamp={1}>
-              Sessions
+              {t('console.sidebar.sessions')}
             </Text>
             <Text fontSize="xs" color="gray.500" lineClamp={1}>
-              {historyList.length} saved histories
+              {t('console.sidebar.savedHistories', { count: historyList.length })}
             </Text>
           </Box>
           <Button
@@ -134,12 +145,12 @@ export function SessionSidebar({ onSettingsOpen }: { onSettingsOpen: () => void 
             onClick={createNewHistory}
           >
             <FiPlus />
-            New
+            {t('console.sidebar.newSession')}
           </Button>
         </HStack>
         <Button size="sm" variant="outline" onClick={onSettingsOpen}>
           <FiSettings />
-          Digital human settings
+          {t('console.sidebar.digitalHumanSettings')}
         </Button>
       </Stack>
 
@@ -147,7 +158,7 @@ export function SessionSidebar({ onSettingsOpen }: { onSettingsOpen: () => void 
         {historyList.length === 0 ? (
           <Box p="3" borderRadius="8px" bg="white" border="1px solid" borderColor="gray.200">
             <Text fontSize="sm" color="gray.500">
-              No saved sessions.
+              {t('console.sidebar.noSavedSessions')}
             </Text>
           </Box>
         ) : (
@@ -170,22 +181,22 @@ export function SessionSidebar({ onSettingsOpen }: { onSettingsOpen: () => void 
       <Stack p="3" gap="2" borderTop="1px solid" borderColor="gray.200" flexShrink="0">
         <HStack justify="space-between" gap="2">
           <Text fontSize="sm" fontWeight="semibold" color="gray.700" lineClamp={1}>
-            Group
+            {t('console.sidebar.group')}
           </Text>
           <Badge colorPalette={isOwner ? 'teal' : 'gray'} flexShrink="0">
-            {isOwner ? 'Owner' : 'Member'}
+            {isOwner ? t('console.sidebar.owner') : t('console.sidebar.member')}
           </Badge>
         </HStack>
         <VStack align="stretch" gap="1" maxH="110px" overflowY="auto">
           {sortedGroupMembers.length === 0 ? (
             <Text fontSize="xs" color="gray.500">
-              No active group members.
+              {t('console.sidebar.noActiveGroupMembers')}
             </Text>
           ) : (
             sortedGroupMembers.map((member) => (
               <HStack key={member} gap="2" minW="0">
                 <Badge colorPalette={member === selfUid ? 'teal' : 'gray'} flexShrink="0">
-                  {member === selfUid ? 'You' : 'Peer'}
+                  {member === selfUid ? t('console.chat.you') : t('console.sidebar.peer')}
                 </Badge>
                 <Text fontSize="xs" color="gray.600" lineClamp={1} overflowWrap="anywhere" minW="0">
                   {member}

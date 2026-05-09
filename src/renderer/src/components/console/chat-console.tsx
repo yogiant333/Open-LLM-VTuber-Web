@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BsMicFill, BsMicMuteFill, BsSendFill } from 'react-icons/bs';
 import { FaCheck, FaTimes, FaTools } from 'react-icons/fa';
 import { IoHandRightSharp } from 'react-icons/io5';
+import { useTranslation } from 'react-i18next';
 import { useChatHistory } from '@/context/chat-history-context';
 import { useFooter } from '@/hooks/footer/use-footer';
 import type { Message } from '@/services/websocket-service';
@@ -29,6 +30,8 @@ function getToolPalette(status?: Message['status']) {
 }
 
 function ToolMessage({ message }: { message: Message }) {
+  const { t } = useTranslation();
+
   return (
     <HStack
       align="center"
@@ -42,7 +45,7 @@ function ToolMessage({ message }: { message: Message }) {
     >
       <FaTools />
       <Text fontSize="sm" color="gray.700" lineClamp={2} overflowWrap="anywhere" minW="0">
-        {message.name || 'AI'} {message.status === 'running' ? 'is using' : 'used'} {message.tool_name}
+        {message.name || 'AI'} {message.status === 'running' ? t('console.chat.toolUsing') : t('console.chat.toolUsed')} {message.tool_name}
       </Text>
       <Badge colorPalette={getToolPalette(message.status)} flexShrink="0">
         {message.status}
@@ -55,6 +58,7 @@ function ToolMessage({ message }: { message: Message }) {
 }
 
 function ChatBubble({ message }: { message: Message }) {
+  const { t } = useTranslation();
   const isHuman = message.role === 'human';
 
   if (message.type === 'tool_call_status') {
@@ -76,7 +80,7 @@ function ChatBubble({ message }: { message: Message }) {
     >
       <HStack justify="space-between" align="center" gap="3" mb="1">
         <Text fontSize="xs" fontWeight="semibold" opacity={0.85} lineClamp={1} minW="0">
-          {isHuman ? 'You' : message.name || 'AI'}
+          {isHuman ? t('console.chat.you') : message.name || 'AI'}
         </Text>
         <Text fontSize="xs" opacity={0.7} flexShrink="0">
           {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -90,6 +94,7 @@ function ChatBubble({ message }: { message: Message }) {
 }
 
 export function ChatConsole() {
+  const { t } = useTranslation();
   const { messages } = useChatHistory();
   const {
     inputValue,
@@ -147,10 +152,10 @@ export function ChatConsole() {
       <HStack px="4" py="3" borderBottom="1px solid" borderColor="gray.200" bg="white" flexShrink="0">
         <Box minW="0" flex="1">
           <Text fontWeight="semibold" color="gray.800" lineClamp={1}>
-            Chat Console
+            {t('console.chat.title')}
           </Text>
           <Text fontSize="xs" color="gray.500" lineClamp={1}>
-            {visibleMessages.length} messages
+            {t('console.chat.messageCount', { count: visibleMessages.length })}
           </Text>
         </Box>
       </HStack>
@@ -158,7 +163,7 @@ export function ChatConsole() {
       <VStack ref={listRef} align="stretch" gap="3" p="4" flex="1" minH="0" overflowY="auto">
         {visibleMessages.length === 0 ? (
           <Box m="auto" textAlign="center" color="gray.500" px="4">
-            <Text fontSize="sm">No messages yet.</Text>
+            <Text fontSize="sm">{t('console.chat.empty')}</Text>
           </Box>
         ) : (
           visibleMessages.map((message) => (
@@ -170,7 +175,7 @@ export function ChatConsole() {
       <Box p="3" bg="white" borderTop="1px solid" borderColor="gray.200" flexShrink="0">
         <HStack align="flex-end" gap="2">
           <IconButton
-            aria-label={micOn ? 'Turn microphone off' : 'Turn microphone on'}
+            aria-label={micOn ? t('console.chat.turnMicOff') : t('console.chat.turnMicOn')}
             colorPalette={micOn ? 'teal' : 'red'}
             variant="solid"
             flexShrink="0"
@@ -179,7 +184,7 @@ export function ChatConsole() {
             {micOn ? <BsMicFill /> : <BsMicMuteFill />}
           </IconButton>
           <IconButton
-            aria-label="Interrupt or trigger AI"
+            aria-label={t('console.chat.interruptOrTriggerAi')}
             colorPalette="yellow"
             variant="solid"
             flexShrink="0"
@@ -209,7 +214,7 @@ export function ChatConsole() {
               setIsComposing(false);
               handleCompositionEnd();
             }}
-            placeholder="Type your message..."
+            placeholder={t('console.chat.inputPlaceholder')}
             minH="44px"
             maxH="120px"
             resize="vertical"
@@ -217,7 +222,7 @@ export function ChatConsole() {
             lineHeight="1.4"
           />
           <IconButton
-            aria-label="Send message"
+            aria-label={t('console.chat.sendMessage')}
             colorPalette="teal"
             variant="solid"
             flexShrink="0"

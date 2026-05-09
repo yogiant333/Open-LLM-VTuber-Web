@@ -8,6 +8,7 @@ import {
 } from '@chakra-ui/react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   DrawerBackdrop,
   DrawerBody,
@@ -104,6 +105,7 @@ export function DigitalHumanSettings({
   open,
   onOpenChange,
 }: DigitalHumanSettingsProps) {
+  const { t } = useTranslation();
   const {
     liveTalking,
     ue5,
@@ -189,7 +191,7 @@ export function DigitalHumanSettings({
 
       setTestResult({
         type: 'success',
-        message: 'LiveTalking 连接成功。',
+        message: t('console.settings.testSuccess'),
       });
     } catch (error) {
       if (testRunRef.current !== testRun) {
@@ -200,7 +202,7 @@ export function DigitalHumanSettings({
       console.error('LiveTalking test connection failed:', error);
       setTestResult({
         type: 'error',
-        message: `LiveTalking 连接失败：${message}`,
+        message: t('console.settings.testError', { message }),
       });
     } finally {
       if (testRunRef.current === testRun) {
@@ -226,7 +228,7 @@ export function DigitalHumanSettings({
       {children && <DrawerTrigger asChild>{children}</DrawerTrigger>}
       <DrawerContent w="full" maxW={{ base: '100%', md: '440px' }}>
         <DrawerHeader borderBottom="1px solid" borderColor="gray.100" pr="12">
-          <DrawerTitle overflowWrap="anywhere">数字人设置</DrawerTitle>
+          <DrawerTitle overflowWrap="anywhere">{t('console.settings.title')}</DrawerTitle>
           <DrawerCloseTrigger />
         </DrawerHeader>
 
@@ -234,7 +236,7 @@ export function DigitalHumanSettings({
           <VStack align="stretch" gap="4" minW="0" p="4" bg="gray.50">
             <SettingsSection title="Live2D">
               <Text fontSize="sm" color="gray.600" lineHeight="1.5" overflowWrap="anywhere">
-                模型选择沿用现有角色配置和 set-model-and-conf 流程；当前渲染器为 {mode}，状态为 {status}。
+                {t('console.settings.live2dDescription', { mode, status })}
               </Text>
               <Text fontSize="xs" color="gray.500" lineHeight="1.4" overflowWrap="anywhere">
                 {statusMessage}
@@ -242,7 +244,7 @@ export function DigitalHumanSettings({
             </SettingsSection>
 
             <SettingsSection title="LiveTalking">
-              <SettingsField label="Service URL">
+              <SettingsField label={t('console.settings.serviceUrl')}>
                 <Input
                   value={draftLiveTalking.serviceUrl}
                   onChange={(event) => setDraftLiveTalking((current) => ({
@@ -256,7 +258,7 @@ export function DigitalHumanSettings({
                 />
               </SettingsField>
 
-              <SettingsField label="Avatar ID">
+              <SettingsField label={t('console.settings.avatarId')}>
                 <Input
                   value={draftLiveTalking.avatarId}
                   onChange={(event) => setDraftLiveTalking((current) => ({
@@ -273,10 +275,10 @@ export function DigitalHumanSettings({
               <HStack justify="space-between" align="center" gap="4" minW="0">
                 <Box minW="0">
                   <Text fontSize="sm" fontWeight="medium" color="gray.700" overflowWrap="anywhere">
-                    使用 STUN
+                    {t('console.settings.useStun')}
                   </Text>
                   <Text fontSize="xs" color="gray.500" lineHeight="1.4" overflowWrap="anywhere">
-                    远端 WebRTC 连接需要穿透时开启。
+                    {t('console.settings.useStunHelper')}
                   </Text>
                 </Box>
                 <Switch
@@ -294,12 +296,12 @@ export function DigitalHumanSettings({
                   colorPalette="teal"
                   variant="outline"
                   loading={isTesting || status === 'connecting'}
-                  loadingText="测试中"
+                  loadingText={t('console.settings.testLoading')}
                   onClick={handleTestLiveTalking}
                   whiteSpace="normal"
                   lineHeight="1.2"
                 >
-                  测试连接
+                  {t('console.settings.testConnection')}
                 </Button>
                 {testResult && (
                   <Text
@@ -316,8 +318,8 @@ export function DigitalHumanSettings({
 
             <SettingsSection title="UE5 Pixel Streaming">
               <SettingsField
-                label="Pixel Streaming URL"
-                helper="用于在数字人舞台中加载 UE5 Pixel Streaming 页面。"
+                label={t('console.settings.pixelStreamingUrl')}
+                helper={t('console.settings.pixelStreamingHelper')}
               >
                 <Input
                   value={draftUe5.pixelStreamingUrl}
@@ -339,10 +341,10 @@ export function DigitalHumanSettings({
           flexWrap="wrap"
         >
           <Button variant="outline" onClick={handleCancel}>
-            取消
+            {t('common.cancel')}
           </Button>
           <Button colorPalette="teal" onClick={handleSave}>
-            保存
+            {t('common.save')}
           </Button>
         </DrawerFooter>
       </DrawerContent>

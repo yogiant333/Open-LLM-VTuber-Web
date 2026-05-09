@@ -66,6 +66,66 @@
       "viewLicense": "View License"
     }
   },
+  "console": {
+    "chat": {
+      "title": "Chat Console",
+      "messageCount_one": "{{count}} message",
+      "messageCount_other": "{{count}} messages",
+      "empty": "No messages yet.",
+      "you": "You",
+      "toolUsing": "is using",
+      "toolUsed": "used",
+      "turnMicOff": "Turn microphone off",
+      "turnMicOn": "Turn microphone on",
+      "interruptOrTriggerAi": "Interrupt or trigger AI",
+      "inputPlaceholder": "Type your message...",
+      "sendMessage": "Send message"
+    },
+    "sidebar": {
+      "noMessages": "No messages",
+      "noMessagesYet": "No messages yet",
+      "deleteSession": "Delete session",
+      "sessions": "Sessions",
+      "savedHistories_one": "{{count}} saved history",
+      "savedHistories_other": "{{count}} saved histories",
+      "newSession": "New",
+      "digitalHumanSettings": "Digital human settings",
+      "noSavedSessions": "No saved sessions.",
+      "group": "Group",
+      "owner": "Owner",
+      "member": "Member",
+      "peer": "Peer",
+      "noActiveGroupMembers": "No active group members."
+    },
+    "settings": {
+      "title": "Digital human settings",
+      "live2dDescription": "Model selection uses the existing character configuration and set-model-and-conf flow; current renderer is {{mode}}, status is {{status}}.",
+      "serviceUrl": "Service URL",
+      "avatarId": "Avatar ID",
+      "useStun": "Use STUN",
+      "useStunHelper": "Enable this when remote WebRTC connections need NAT traversal.",
+      "testLoading": "Testing",
+      "testConnection": "Test connection",
+      "testSuccess": "LiveTalking connected.",
+      "testError": "LiveTalking connection failed: {{message}}",
+      "pixelStreamingUrl": "Pixel Streaming URL",
+      "pixelStreamingHelper": "Used to load the UE5 Pixel Streaming page in the digital human stage."
+    },
+    "stage": {
+      "live2dMountedTitle": "Live2D connected",
+      "live2dMountedDescription": "The current runtime Live2D instance is already hosted on the main canvas; after switching to the console layout, it will appear on this stage.",
+      "liveTalkingConnecting": "Connecting to LiveTalking",
+      "liveTalkingDisconnected": "LiveTalking is not connected",
+      "connectLiveTalking": "Connect LiveTalking",
+      "ue5PendingTitle": "Pixel Streaming not connected",
+      "ue5PendingDescription": "Enter the UE5 Pixel Streaming page URL to preview it here."
+    },
+    "status": {
+      "members_one": "{{count}} member",
+      "members_other": "{{count}} members",
+      "refresh": "Refresh"
+    }
+  },
   "footer": {
     "typeYourMessage": "Type your message...",
     "cameraControl": "Click to start camera",
@@ -136,4 +196,4 @@
     "connecting": "Connecting",
     "clickToReconnect": "Click to Reconnect"
   }
-} 
+}

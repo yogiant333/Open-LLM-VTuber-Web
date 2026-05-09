@@ -6,6 +6,7 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 import { useAiState } from '@/context/ai-state-context';
 import { useAvatarRenderer } from '@/context/avatar-renderer-context';
 import { useGroup } from '@/context/group-context';
@@ -60,6 +61,7 @@ function getRendererPalette(status: string) {
 }
 
 export function StatusBar({ onSettingsOpen }: { onSettingsOpen: () => void }) {
+  const { t } = useTranslation();
   const { aiState } = useAiState();
   const { wsState, wsUrl, reconnect } = useWebSocket();
   const { mode, status, statusMessage } = useAvatarRenderer();
@@ -94,7 +96,7 @@ export function StatusBar({ onSettingsOpen }: { onSettingsOpen: () => void }) {
             {mode} {status}
           </Badge>
           <Badge colorPalette={isOwner ? 'teal' : 'gray'} flexShrink="0">
-            {groupMembers.length} members
+            {t('console.status.members', { count: groupMembers.length })}
           </Badge>
         </HStack>
 
@@ -112,10 +114,10 @@ export function StatusBar({ onSettingsOpen }: { onSettingsOpen: () => void }) {
             {statusMessage}
           </Text>
           <Button size="sm" variant="outline" flexShrink="0" onClick={reconnect}>
-            Refresh
+            {t('console.status.refresh')}
           </Button>
           <Button size="sm" variant="outline" flexShrink="0" onClick={onSettingsOpen}>
-            Settings
+            {t('common.settings')}
           </Button>
         </HStack>
       </Stack>

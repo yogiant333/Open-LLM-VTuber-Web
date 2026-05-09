@@ -9,6 +9,7 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Live2D } from '@/components/canvas/live2d';
 import { useAvatarRenderer } from '@/context/avatar-renderer-context';
 import { AvatarRendererMode } from '@/types/avatar-renderer';
@@ -73,6 +74,7 @@ function LiveTalkingVideo() {
 }
 
 function Live2DStageSlot() {
+  const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement>(null);
   const [canMountLive2D, setCanMountLive2D] = useState(false);
 
@@ -100,10 +102,10 @@ function Live2DStageSlot() {
       ) : (
         <VStack h="100%" justify="center" gap="2" px="6" textAlign="center">
           <Text fontWeight="semibold" color="gray.700">
-            Live2D 已连接
+            {t('console.stage.live2dMountedTitle')}
           </Text>
           <Text fontSize="sm" color="gray.500" maxW="420px" overflowWrap="anywhere">
-            当前运行时 Live2D 实例已在主画布中承载；切换到控制台布局后将显示在此舞台。
+            {t('console.stage.live2dMountedDescription')}
           </Text>
         </VStack>
       )}
@@ -112,6 +114,7 @@ function Live2DStageSlot() {
 }
 
 export function DigitalHumanStage() {
+  const { t } = useTranslation();
   const {
     mode,
     status,
@@ -204,7 +207,9 @@ export function DigitalHumanStage() {
                 >
                   {isConnectingLiveTalking && <Spinner size="sm" />}
                   <Text fontSize="sm" fontWeight="semibold">
-                    {isConnectingLiveTalking ? '正在连接 LiveTalking' : 'LiveTalking 未连接'}
+                    {isConnectingLiveTalking
+                      ? t('console.stage.liveTalkingConnecting')
+                      : t('console.stage.liveTalkingDisconnected')}
                   </Text>
                   <Text fontSize="xs" color="gray.200" lineClamp={2}>
                     {statusMessage}
@@ -230,7 +235,7 @@ export function DigitalHumanStage() {
                 whiteSpace="normal"
                 lineHeight="1.2"
               >
-                连接 LiveTalking
+                {t('console.stage.connectLiveTalking')}
               </Button>
               <Text fontSize="sm" color="gray.600" minW="0" lineClamp={2} overflowWrap="anywhere">
                 {liveTalking.serviceUrl} · {liveTalking.avatarId}
@@ -243,10 +248,10 @@ export function DigitalHumanStage() {
           <VStack h="100%" p="6" gap="4" align="stretch" minH="0">
             <VStack gap="1" textAlign="center" flexShrink="0">
               <Text fontWeight="semibold" color="gray.700">
-                待连接 Pixel Streaming
+                {t('console.stage.ue5PendingTitle')}
               </Text>
               <Text fontSize="sm" color="gray.500">
-                输入 UE5 Pixel Streaming 页面地址后在此预览。
+                {t('console.stage.ue5PendingDescription')}
               </Text>
             </VStack>
             <Input

@@ -63,6 +63,66 @@
       "viewLicense": "查看许可证"
     }
   },
+  "console": {
+    "chat": {
+      "title": "聊天控制台",
+      "messageCount_one": "{{count}} 条消息",
+      "messageCount_other": "{{count}} 条消息",
+      "empty": "暂无消息。",
+      "you": "您",
+      "toolUsing": "正在使用",
+      "toolUsed": "已使用",
+      "turnMicOff": "关闭麦克风",
+      "turnMicOn": "打开麦克风",
+      "interruptOrTriggerAi": "打断或触发 AI",
+      "inputPlaceholder": "输入您的消息...",
+      "sendMessage": "发送消息"
+    },
+    "sidebar": {
+      "noMessages": "暂无消息",
+      "noMessagesYet": "暂无消息",
+      "deleteSession": "删除会话",
+      "sessions": "会话",
+      "savedHistories_one": "{{count}} 个已保存历史",
+      "savedHistories_other": "{{count}} 个已保存历史",
+      "newSession": "新建",
+      "digitalHumanSettings": "数字人设置",
+      "noSavedSessions": "暂无已保存会话。",
+      "group": "群组",
+      "owner": "所有者",
+      "member": "成员",
+      "peer": "对端",
+      "noActiveGroupMembers": "暂无活跃群组成员。"
+    },
+    "settings": {
+      "title": "数字人设置",
+      "live2dDescription": "模型选择沿用现有角色配置和 set-model-and-conf 流程；当前渲染器为 {{mode}}，状态为 {{status}}。",
+      "serviceUrl": "服务 URL",
+      "avatarId": "Avatar ID",
+      "useStun": "使用 STUN",
+      "useStunHelper": "远端 WebRTC 连接需要穿透时开启。",
+      "testLoading": "测试中",
+      "testConnection": "测试连接",
+      "testSuccess": "LiveTalking 连接成功。",
+      "testError": "LiveTalking 连接失败：{{message}}",
+      "pixelStreamingUrl": "Pixel Streaming URL",
+      "pixelStreamingHelper": "用于在数字人舞台中加载 UE5 Pixel Streaming 页面。"
+    },
+    "stage": {
+      "live2dMountedTitle": "Live2D 已连接",
+      "live2dMountedDescription": "当前运行时 Live2D 实例已在主画布中承载；切换到控制台布局后将显示在此舞台。",
+      "liveTalkingConnecting": "正在连接 LiveTalking",
+      "liveTalkingDisconnected": "LiveTalking 未连接",
+      "connectLiveTalking": "连接 LiveTalking",
+      "ue5PendingTitle": "待连接 Pixel Streaming",
+      "ue5PendingDescription": "输入 UE5 Pixel Streaming 页面地址后在此预览。"
+    },
+    "status": {
+      "members_one": "{{count}} 个成员",
+      "members_other": "{{count}} 个成员",
+      "refresh": "刷新"
+    }
+  },
   "footer": {
     "typeYourMessage": "输入您的消息...",
     "cameraControl": "点击启动摄像头",
@@ -133,4 +193,4 @@
     "connecting": "连接中",
     "clickToReconnect": "点击重新连接"
   }
-} 
+}
