@@ -100,26 +100,45 @@ export function StatusBar({ onSettingsOpen }: { onSettingsOpen: () => void }) {
           </Badge>
         </HStack>
 
-        <HStack gap="3" justify={{ base: 'flex-start', md: 'flex-end' }} minW="0">
-          <Text fontSize="xs" color="gray.500" lineClamp={1} overflowWrap="anywhere" minW="0">
-            {wsUrl}
-          </Text>
-          <Text
-            fontSize="xs"
-            color={status === 'error' ? 'red.600' : 'gray.600'}
-            lineClamp={1}
-            overflowWrap="anywhere"
-            minW="0"
-          >
-            {statusMessage}
-          </Text>
-          <Button size="sm" variant="outline" flexShrink="0" onClick={reconnect}>
-            {t('console.status.refresh')}
-          </Button>
-          <Button size="sm" variant="outline" flexShrink="0" onClick={onSettingsOpen}>
-            {t('common.settings')}
-          </Button>
-        </HStack>
+        <Stack
+          direction={{ base: 'column', md: 'row' }}
+          gap="2"
+          align={{ base: 'stretch', md: 'center' }}
+          justify="flex-end"
+          minW="0"
+          w={{ base: '100%', md: 'auto' }}
+        >
+          <HStack gap="2" minW="0" flexWrap="wrap">
+            <Text
+              fontSize="xs"
+              color="gray.500"
+              lineClamp={1}
+              overflowWrap="anywhere"
+              minW="0"
+              flex="1 1 170px"
+            >
+              {wsUrl}
+            </Text>
+            <Text
+              fontSize="xs"
+              color={status === 'error' ? 'red.600' : 'gray.600'}
+              lineClamp={1}
+              overflowWrap="anywhere"
+              minW="0"
+              flex="1 1 110px"
+            >
+              {statusMessage}
+            </Text>
+          </HStack>
+          <HStack gap="2" flexShrink="0" flexWrap="wrap">
+            <Button size="sm" variant="outline" flexShrink="0" onClick={reconnect}>
+              {t('console.status.refresh')}
+            </Button>
+            <Button size="sm" variant="outline" flexShrink="0" onClick={onSettingsOpen}>
+              {t('common.settings')}
+            </Button>
+          </HStack>
+        </Stack>
       </Stack>
     </Box>
   );

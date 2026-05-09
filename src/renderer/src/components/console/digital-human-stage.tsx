@@ -5,6 +5,7 @@ import {
   HStack,
   Input,
   Spinner,
+  Stack,
   Text,
   VStack,
 } from '@chakra-ui/react';
@@ -146,9 +147,10 @@ export function DigitalHumanStage() {
       display="flex"
       flexDirection="column"
     >
-      <HStack
+      <Stack
+        direction={{ base: 'column', md: 'row' }}
         justify="space-between"
-        align="flex-start"
+        align={{ base: 'stretch', md: 'flex-start' }}
         gap="3"
         px="4"
         py="3"
@@ -171,7 +173,14 @@ export function DigitalHumanStage() {
             </Button>
           ))}
         </HStack>
-        <HStack gap="2" justify="flex-end" minW="0" maxW="55%">
+        <HStack
+          gap="2"
+          justify={{ base: 'flex-start', md: 'flex-end' }}
+          minW="0"
+          maxW={{ base: '100%', md: '55%' }}
+          flex={{ base: 'initial', md: '1' }}
+          flexWrap="wrap"
+        >
           <Badge colorPalette={getStatusPalette(status)} flexShrink="0">
             {status}
           </Badge>
@@ -185,7 +194,7 @@ export function DigitalHumanStage() {
             {statusMessage}
           </Text>
         </HStack>
-      </HStack>
+      </Stack>
 
       <Box flex="1" minH="0" bg="gray.50" position="relative">
         {mode === 'live2d' && <Live2DStageSlot />}
