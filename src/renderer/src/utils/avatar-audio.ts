@@ -16,3 +16,11 @@ export function base64WavToBlob(base64Audio: string): Blob {
 
   return new Blob([bytes], { type: 'audio/wav' });
 }
+
+export function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return String(error);
+}
