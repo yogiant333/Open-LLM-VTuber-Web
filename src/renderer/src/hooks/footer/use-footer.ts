@@ -11,6 +11,7 @@ export const useFooter = () => {
   const {
     inputText: inputValue,
     setInputText: handleChange,
+    handleSend,
     handleKeyPress: handleKey,
     handleCompositionStart,
     handleCompositionEnd,
@@ -46,6 +47,7 @@ export const useFooter = () => {
   return {
     inputValue,
     handleInputChange,
+    handleSend,
     handleKeyPress,
     handleCompositionStart,
     handleCompositionEnd,
