@@ -21,6 +21,8 @@ export class LiveTalkingClient {
 
   private remoteStream: MediaStream | null = null;
 
+  private connectionToken = 0;
+
   constructor(private readonly config: LiveTalkingConfig) {}
 
   getSessionId(): string | null {
@@ -32,7 +34,9 @@ export class LiveTalkingClient {
   }
 
   async connect(onTrack: (stream: MediaStream) => void): Promise<string> {
-    this.disconnect();
+    this.connectionToken += 1;
+    const token = this.connectionToken;
+    this.closeActivePeer();
 
     const rtcConfiguration: RTCConfiguration = {
       sdpSemantics: 'unified-plan',
@@ -43,6 +47,7 @@ export class LiveTalkingClient {
     }
 
     const peerConnection = new RTCPeerConnection(rtcConfiguration);
+    this.peerConnection = peerConnection;
 
     try {
       peerConnection.addTransceiver('video', { direction: 'recvonly' });
@@ -59,6 +64,7 @@ export class LiveTalkingClient {
       const offer = await peerConnection.createOffer();
       await peerConnection.setLocalDescription(offer);
       await waitForIceGatheringComplete(peerConnection);
+      this.assertActiveConnection(token, peerConnection);
 
       const response = await fetch(`${this.config.serviceUrl}/offer`, {
         method: 'POST',
@@ -71,24 +77,29 @@ export class LiveTalkingClient {
         }),
       });
 
+      this.assertActiveConnection(token, peerConnection);
       const answer = await parseLiveTalkingJson<LiveTalkingOfferResponse>(response, '/offer');
+      this.assertActiveConnection(token, peerConnection);
 
       if (!answer.sdp || !answer.type || !answer.sessionid) {
         throw new Error('/offer returned an incomplete WebRTC answer');
       }
 
-      this.sessionId = answer.sessionid;
       await peerConnection.setRemoteDescription({
         sdp: answer.sdp,
         type: answer.type,
       });
-      this.peerConnection = peerConnection;
+      this.assertActiveConnection(token, peerConnection);
+      this.sessionId = answer.sessionid;
 
       return answer.sessionid;
     } catch (error) {
       closePeerConnection(peerConnection);
-      this.sessionId = null;
-      this.remoteStream = null;
+      if (this.peerConnection === peerConnection) {
+        this.peerConnection = null;
+        this.sessionId = null;
+        this.remoteStream = null;
+      }
       throw error;
     }
   }
@@ -125,12 +136,23 @@ export class LiveTalkingClient {
   }
 
   disconnect(): void {
+    this.connectionToken += 1;
+    this.closeActivePeer();
+  }
+
+  private closeActivePeer(): void {
     if (this.peerConnection) {
       closePeerConnection(this.peerConnection);
     }
     this.peerConnection = null;
     this.sessionId = null;
     this.remoteStream = null;
+  }
+
+  private assertActiveConnection(token: number, peerConnection: RTCPeerConnection): void {
+    if (this.connectionToken !== token || this.peerConnection !== peerConnection) {
+      throw new Error('LiveTalking connection was cancelled');
+    }
   }
 }
 
