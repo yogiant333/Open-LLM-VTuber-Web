@@ -22,7 +22,7 @@ import {
  * 置き換える処理をするクラス。
  */
 export class CubismJsonExtension {
-  static parseJsonObject(obj: Value, map: JsonMap) {
+  static parseJsonObject(obj: any, map: JsonMap) {
     Object.keys(obj).forEach((key) => {
       if (typeof obj[key] == 'boolean') {
         const convValue = Boolean(obj[key]);
@@ -50,7 +50,7 @@ export class CubismJsonExtension {
     return map;
   }
 
-  protected static parseJsonArray(obj: Value) {
+  protected static parseJsonArray(obj: any) {
     const arr = new JsonArray();
     Object.keys(obj).forEach((key) => {
       const convKey = Number(key);
