@@ -2,9 +2,16 @@ import { LiveTalkingConfig } from '@/types/avatar-renderer';
 import { base64WavToBlob } from '@/utils/avatar-audio';
 
 interface LiveTalkingOfferResponse {
-  sdp: string;
-  type: RTCSdpType;
-  sessionid: string;
+  code?: number;
+  msg?: string;
+  sdp?: string;
+  type?: RTCSdpType;
+  sessionid?: string;
+}
+
+interface LiveTalkingApiResponse {
+  code?: number;
+  msg?: string;
 }
 
 export class LiveTalkingClient {
@@ -27,45 +34,63 @@ export class LiveTalkingClient {
   async connect(onTrack: (stream: MediaStream) => void): Promise<string> {
     this.disconnect();
 
-    const peerConnection = new RTCPeerConnection({
+    const rtcConfiguration: RTCConfiguration = {
       sdpSemantics: 'unified-plan',
-    } as RTCConfiguration);
+    } as RTCConfiguration;
 
-    peerConnection.addTransceiver('video', { direction: 'recvonly' });
-    peerConnection.addTransceiver('audio', { direction: 'recvonly' });
-
-    peerConnection.addEventListener('track', (event) => {
-      const [stream] = event.streams;
-      if (stream) {
-        this.remoteStream = stream;
-        onTrack(stream);
-      }
-    });
-
-    const offer = await peerConnection.createOffer();
-    await peerConnection.setLocalDescription(offer);
-
-    const response = await fetch(`${this.config.serviceUrl}/offer`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        sdp: peerConnection.localDescription?.sdp,
-        type: peerConnection.localDescription?.type,
-        avatar: this.config.avatarId,
-        use_stun: this.config.useStun,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`/offer failed with HTTP ${response.status}`);
+    if (this.config.useStun) {
+      rtcConfiguration.iceServers = [{ urls: ['stun:stun.l.google.com:19302'] }];
     }
 
-    const answer = (await response.json()) as LiveTalkingOfferResponse;
-    this.sessionId = answer.sessionid;
-    await peerConnection.setRemoteDescription(answer);
-    this.peerConnection = peerConnection;
+    const peerConnection = new RTCPeerConnection(rtcConfiguration);
 
-    return answer.sessionid;
+    try {
+      peerConnection.addTransceiver('video', { direction: 'recvonly' });
+      peerConnection.addTransceiver('audio', { direction: 'recvonly' });
+
+      peerConnection.addEventListener('track', (event) => {
+        const [stream] = event.streams;
+        if (stream) {
+          this.remoteStream = stream;
+          onTrack(stream);
+        }
+      });
+
+      const offer = await peerConnection.createOffer();
+      await peerConnection.setLocalDescription(offer);
+      await waitForIceGatheringComplete(peerConnection);
+
+      const response = await fetch(`${this.config.serviceUrl}/offer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sdp: peerConnection.localDescription?.sdp,
+          type: peerConnection.localDescription?.type,
+          avatar: this.config.avatarId,
+          use_stun: this.config.useStun,
+        }),
+      });
+
+      const answer = await parseLiveTalkingJson<LiveTalkingOfferResponse>(response, '/offer');
+
+      if (!answer.sdp || !answer.type || !answer.sessionid) {
+        throw new Error('/offer returned an incomplete WebRTC answer');
+      }
+
+      this.sessionId = answer.sessionid;
+      await peerConnection.setRemoteDescription({
+        sdp: answer.sdp,
+        type: answer.type,
+      });
+      this.peerConnection = peerConnection;
+
+      return answer.sessionid;
+    } catch (error) {
+      closePeerConnection(peerConnection);
+      this.sessionId = null;
+      this.remoteStream = null;
+      throw error;
+    }
   }
 
   async sendAudio(audioBase64: string): Promise<void> {
@@ -82,9 +107,7 @@ export class LiveTalkingClient {
       body: formData,
     });
 
-    if (!response.ok) {
-      throw new Error(`/humanaudio failed with HTTP ${response.status}`);
-    }
+    await parseLiveTalkingJson<LiveTalkingApiResponse>(response, '/humanaudio');
   }
 
   async interrupt(): Promise<void> {
@@ -98,17 +121,74 @@ export class LiveTalkingClient {
       body: JSON.stringify({ sessionid: this.sessionId }),
     });
 
-    if (!response.ok) {
-      throw new Error(`/interrupt_talk failed with HTTP ${response.status}`);
-    }
+    await parseLiveTalkingJson<LiveTalkingApiResponse>(response, '/interrupt_talk');
   }
 
   disconnect(): void {
-    this.peerConnection?.getSenders().forEach((sender) => sender.track?.stop());
-    this.peerConnection?.getReceivers().forEach((receiver) => receiver.track?.stop());
-    this.peerConnection?.close();
+    if (this.peerConnection) {
+      closePeerConnection(this.peerConnection);
+    }
     this.peerConnection = null;
     this.sessionId = null;
     this.remoteStream = null;
   }
+}
+
+async function waitForIceGatheringComplete(peerConnection: RTCPeerConnection): Promise<void> {
+  if (peerConnection.iceGatheringState === 'complete') {
+    return;
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    const timeout = window.setTimeout(() => {
+      peerConnection.removeEventListener('icegatheringstatechange', handleStateChange);
+      reject(new Error('LiveTalking ICE gathering timed out'));
+    }, 10000);
+
+    const finish = () => {
+      window.clearTimeout(timeout);
+      peerConnection.removeEventListener('icegatheringstatechange', handleStateChange);
+      resolve();
+    };
+
+    function handleStateChange() {
+      if (peerConnection.iceGatheringState === 'complete') {
+        finish();
+      }
+    }
+
+    peerConnection.addEventListener('icegatheringstatechange', handleStateChange);
+    handleStateChange();
+  });
+}
+
+async function parseLiveTalkingJson<T extends LiveTalkingApiResponse>(
+  response: Response,
+  endpoint: string,
+): Promise<T> {
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(
+      `${endpoint} failed with HTTP ${response.status}${details ? `: ${details.slice(0, 200)}` : ''}`,
+    );
+  }
+
+  let payload: T;
+  try {
+    payload = (await response.json()) as T;
+  } catch {
+    throw new Error(`${endpoint} returned invalid JSON`);
+  }
+
+  if (typeof payload.code === 'number' && payload.code !== 0) {
+    throw new Error(`${endpoint} failed: ${payload.msg ?? `code ${payload.code}`}`);
+  }
+
+  return payload;
+}
+
+function closePeerConnection(peerConnection: RTCPeerConnection): void {
+  peerConnection.getSenders().forEach((sender) => sender.track?.stop());
+  peerConnection.getReceivers().forEach((receiver) => receiver.track?.stop());
+  peerConnection.close();
 }
