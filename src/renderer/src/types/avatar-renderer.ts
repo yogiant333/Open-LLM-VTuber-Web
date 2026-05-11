@@ -1,8 +1,13 @@
-import { AudioPayload } from '@/services/websocket-service';
+import { AudioPayload } from "@/services/websocket-service";
 
-export type AvatarRendererMode = 'live2d' | 'livetalking' | 'ue5';
+export type AvatarRendererMode = "live2d" | "livetalking" | "ue5";
 
-export type AvatarRendererStatus = 'idle' | 'connecting' | 'ready' | 'speaking' | 'error';
+export type AvatarRendererStatus =
+  | "idle"
+  | "connecting"
+  | "ready"
+  | "speaking"
+  | "error";
 
 export interface LiveTalkingConfig {
   serviceUrl: string;
@@ -12,6 +17,8 @@ export interface LiveTalkingConfig {
 
 export interface Ue5Config {
   pixelStreamingUrl: string;
+  websocketUrl: string;
+  username: string;
 }
 
 export interface AvatarRendererState {
@@ -25,15 +32,17 @@ export interface AvatarRendererState {
 export type AvatarAudioMessage = AudioPayload;
 
 export const defaultAvatarRendererState: AvatarRendererState = {
-  mode: 'live2d',
-  status: 'idle',
-  statusMessage: 'Live2D ready',
+  mode: "live2d",
+  status: "idle",
+  statusMessage: "Live2D ready",
   liveTalking: {
-    serviceUrl: 'http://localhost:8010',
-    avatarId: 'wav2lip256_avatar1',
+    serviceUrl: "http://localhost:8010",
+    avatarId: "wav2lip256_avatar1",
     useStun: false,
   },
   ue5: {
-    pixelStreamingUrl: '',
+    pixelStreamingUrl: "",
+    websocketUrl: "ws://127.0.0.1:10002",
+    username: "User",
   },
 };

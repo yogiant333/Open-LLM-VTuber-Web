@@ -61,7 +61,12 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
   const autoStartMicOnConvEndRef = useRef(autoStartMicOnConvEnd);
   const { interrupt } = useInterrupt();
   const { setBrowserViewData } = useBrowser();
-  const { mode: avatarMode, consumeLiveTalkingAudio } = useAvatarRenderer();
+  const {
+    mode: avatarMode,
+    consumeLiveTalkingAudio,
+    consumeUeAudio,
+    finishUeAudio,
+  } = useAvatarRenderer();
 
   useEffect(() => {
     autoStartMicOnConvEndRef.current = autoStartMicOnConvEnd;
@@ -219,6 +224,36 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
                 actions: message.actions,
               });
             });
+          } else if (avatarMode === "ue5") {
+            audioTaskQueue.addTask(async () => {
+              if (message.display_text) {
+                appendResponse(message.display_text.text);
+                appendAIMessage(
+                  message.display_text.text,
+                  message.display_text.name,
+                  message.display_text.avatar,
+                );
+                if (!message.forwarded) {
+                  wsService.sendMessage({
+                    type: "audio-play-start",
+                    display_text: message.display_text,
+                    forwarded: true,
+                  });
+                }
+              }
+
+              await consumeUeAudio(
+                {
+                  type: "audio",
+                  audio: message.audio,
+                  volumes: message.volumes,
+                  slice_length: message.slice_length,
+                  display_text: message.display_text,
+                  actions: message.actions,
+                },
+                baseUrl,
+              );
+            });
           } else {
             console.log("actions", message.actions);
             addAudioTask({
@@ -308,6 +343,9 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
           });
           break;
         case "backend-synth-complete":
+          if (avatarMode === "ue5") {
+            audioTaskQueue.addTask(() => finishUeAudio());
+          }
           setBackendSynthComplete(true);
           break;
         case "conversation-chain-end":
@@ -367,6 +405,8 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
       baseUrl,
       bgUrlContext,
       consumeLiveTalkingAudio,
+      consumeUeAudio,
+      finishUeAudio,
       setAiState,
       setConfName,
       setConfUid,

@@ -218,6 +218,8 @@ function sanitizeLiveTalkingConfig(
 function sanitizeUe5Config(config: Ue5Config): Ue5Config {
   return {
     pixelStreamingUrl: config.pixelStreamingUrl.trim(),
+    websocketUrl: config.websocketUrl.trim(),
+    username: config.username.trim() || "User",
   };
 }
 
@@ -862,9 +864,48 @@ export function DigitalHumanSettings({
                 <Input
                   value={draftUe5.pixelStreamingUrl}
                   onChange={(event) =>
-                    setDraftUe5({ pixelStreamingUrl: event.target.value })
+                    setDraftUe5((current) => ({
+                      ...current,
+                      pixelStreamingUrl: event.target.value,
+                    }))
                   }
                   placeholder="http://localhost:80"
+                  bg="white"
+                  minW="0"
+                  w="100%"
+                />
+              </SettingsField>
+              <SettingsField
+                label={t("console.settings.ueWebSocketUrl")}
+                helper={t("console.settings.ueWebSocketHelper")}
+              >
+                <Input
+                  value={draftUe5.websocketUrl}
+                  onChange={(event) =>
+                    setDraftUe5((current) => ({
+                      ...current,
+                      websocketUrl: event.target.value,
+                    }))
+                  }
+                  placeholder="ws://127.0.0.1:10002"
+                  bg="white"
+                  minW="0"
+                  w="100%"
+                />
+              </SettingsField>
+              <SettingsField
+                label={t("console.settings.ueUsername")}
+                helper={t("console.settings.ueUsernameHelper")}
+              >
+                <Input
+                  value={draftUe5.username}
+                  onChange={(event) =>
+                    setDraftUe5((current) => ({
+                      ...current,
+                      username: event.target.value,
+                    }))
+                  }
+                  placeholder="User"
                   bg="white"
                   minW="0"
                   w="100%"

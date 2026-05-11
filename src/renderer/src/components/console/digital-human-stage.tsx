@@ -301,7 +301,10 @@ export function DigitalHumanStage() {
             <Input
               value={ue5.pixelStreamingUrl}
               onChange={(event) =>
-                setUe5Config({ pixelStreamingUrl: event.target.value })
+                setUe5Config({
+                  ...ue5,
+                  pixelStreamingUrl: event.target.value,
+                })
               }
               placeholder="http://localhost:80"
               maxW="420px"
