@@ -1,7 +1,5 @@
-import {
-  createContext, useContext, useState, useMemo,
-} from 'react';
-import { useLocalStorage } from '@/hooks/utils/use-local-storage';
+import { createContext, useContext, useState, useMemo } from "react";
+import { useLocalStorage } from "@/hooks/utils/use-local-storage";
 
 /**
  * Model emotion mapping interface
@@ -72,6 +70,40 @@ export interface ModelInfo {
   initialScale?: number;
 }
 
+export const LIVE2D_MODEL_OVERRIDE_KEY = "live2dModelOverride";
+
+export function readLive2DModelOverride(): ModelInfo | undefined {
+  if (typeof window === "undefined") {
+    return undefined;
+  }
+
+  try {
+    const value = window.localStorage.getItem(LIVE2D_MODEL_OVERRIDE_KEY);
+    if (!value) {
+      return undefined;
+    }
+
+    const parsed = JSON.parse(value) as ModelInfo;
+    return parsed?.url ? parsed : undefined;
+  } catch (error) {
+    console.warn("Failed to read Live2D model override:", error);
+    return undefined;
+  }
+}
+
+export function writeLive2DModelOverride(info: ModelInfo | undefined) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  if (!info?.url) {
+    window.localStorage.removeItem(LIVE2D_MODEL_OVERRIDE_KEY);
+    return;
+  }
+
+  window.localStorage.setItem(LIVE2D_MODEL_OVERRIDE_KEY, JSON.stringify(info));
+}
+
 /**
  * Live2D configuration context state interface
  * @interface Live2DConfigState
@@ -96,14 +128,20 @@ const DEFAULT_CONFIG = {
 /**
  * Create the Live2D configuration context
  */
-export const Live2DConfigContext = createContext<Live2DConfigState | null>(null);
+export const Live2DConfigContext = createContext<Live2DConfigState | null>(
+  null,
+);
 
 /**
  * Live2D Configuration Provider Component
  * @param {Object} props - Provider props
  * @param {React.ReactNode} props.children - Child components
  */
-export function Live2DConfigProvider({ children }: { children: React.ReactNode }) {
+export function Live2DConfigProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [isLoading, setIsLoading] = useState(DEFAULT_CONFIG.isLoading);
 
   const [modelInfo, setModelInfoState] = useLocalStorage<ModelInfo | undefined>(
@@ -165,7 +203,9 @@ export function useLive2DConfig() {
   const context = useContext(Live2DConfigContext);
 
   if (!context) {
-    throw new Error('useLive2DConfig must be used within a Live2DConfigProvider');
+    throw new Error(
+      "useLive2DConfig must be used within a Live2DConfigProvider",
+    );
   }
 
   return context;

@@ -203,6 +203,7 @@ class WebSocketService {
   }
 
   onStateChange(callback: (state: 'CONNECTING' | 'OPEN' | 'CLOSING' | 'CLOSED') => void) {
+    callback(this.currentState);
     return this.stateSubject.subscribe(callback);
   }
 

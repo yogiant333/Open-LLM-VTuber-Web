@@ -3,8 +3,16 @@ import React, { useContext, useCallback } from 'react';
 import { wsService } from '@/services/websocket-service';
 import { useLocalStorage } from '@/hooks/utils/use-local-storage';
 
-const DEFAULT_WS_URL = 'ws://127.0.0.1:12393/client-ws';
-const DEFAULT_BASE_URL = 'http://127.0.0.1:12393';
+const DEFAULT_WS_URL = 'ws://127.0.0.1:18080/client-ws';
+const DEFAULT_BASE_URL = 'http://127.0.0.1:18080';
+const PREVIOUS_DEFAULT_WS_URL = 'ws://127.0.0.1:12393/client-ws';
+const PREVIOUS_DEFAULT_BASE_URL = 'http://127.0.0.1:12393';
+const TEMP_DEFAULT_WS_URL = 'ws://127.0.0.1:12394/client-ws';
+const TEMP_DEFAULT_BASE_URL = 'http://127.0.0.1:12394';
+
+function migrateDefaultUrl(value: string, previousDefault: string, nextDefault: string) {
+  return value === previousDefault ? nextDefault : value;
+}
 
 export interface HistoryInfo {
   uid: string;
@@ -48,8 +56,18 @@ export const defaultWsUrl = DEFAULT_WS_URL;
 export const defaultBaseUrl = DEFAULT_BASE_URL;
 
 export function WebSocketProvider({ children }: { children: React.ReactNode }) {
-  const [wsUrl, setWsUrl] = useLocalStorage('wsUrl', DEFAULT_WS_URL);
-  const [baseUrl, setBaseUrl] = useLocalStorage('baseUrl', DEFAULT_BASE_URL);
+  const [rawWsUrl, setWsUrl] = useLocalStorage('wsUrl', DEFAULT_WS_URL);
+  const [rawBaseUrl, setBaseUrl] = useLocalStorage('baseUrl', DEFAULT_BASE_URL);
+  const wsUrl = migrateDefaultUrl(
+    migrateDefaultUrl(rawWsUrl, PREVIOUS_DEFAULT_WS_URL, DEFAULT_WS_URL),
+    TEMP_DEFAULT_WS_URL,
+    DEFAULT_WS_URL,
+  );
+  const baseUrl = migrateDefaultUrl(
+    migrateDefaultUrl(rawBaseUrl, PREVIOUS_DEFAULT_BASE_URL, DEFAULT_BASE_URL),
+    TEMP_DEFAULT_BASE_URL,
+    DEFAULT_BASE_URL,
+  );
   const handleSetWsUrl = useCallback((url: string) => {
     setWsUrl(url);
     wsService.connect(url);

@@ -1,5 +1,4 @@
 import {
-  Badge,
   Box,
   Button,
   HStack,
@@ -14,7 +13,6 @@ import type { Locale } from 'date-fns';
 import { KeyboardEvent, MouseEvent } from 'react';
 import { FiPlus, FiSettings, FiTrash2 } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
-import { useGroup } from '@/context/group-context';
 import type { HistoryInfo } from '@/context/websocket-context';
 import { useHistoryDrawer } from '@/hooks/sidebar/use-history-drawer';
 import { useSidebar } from '@/hooks/sidebar/use-sidebar';
@@ -109,7 +107,6 @@ export function SessionSidebar({ onSettingsOpen }: { onSettingsOpen: () => void 
     getLatestMessageContent,
   } = useHistoryDrawer();
   const { createNewHistory } = useSidebar();
-  const { sortedGroupMembers, selfUid, isOwner } = useGroup();
 
   return (
     <Box
@@ -177,35 +174,6 @@ export function SessionSidebar({ onSettingsOpen }: { onSettingsOpen: () => void 
           ))
         )}
       </VStack>
-
-      <Stack p="3" gap="2" borderTop="1px solid" borderColor="gray.200" flexShrink="0">
-        <HStack justify="space-between" gap="2">
-          <Text fontSize="sm" fontWeight="semibold" color="gray.700" lineClamp={1}>
-            {t('console.sidebar.group')}
-          </Text>
-          <Badge colorPalette={isOwner ? 'teal' : 'gray'} flexShrink="0">
-            {isOwner ? t('console.sidebar.owner') : t('console.sidebar.member')}
-          </Badge>
-        </HStack>
-        <VStack align="stretch" gap="1" maxH="110px" overflowY="auto">
-          {sortedGroupMembers.length === 0 ? (
-            <Text fontSize="xs" color="gray.500">
-              {t('console.sidebar.noActiveGroupMembers')}
-            </Text>
-          ) : (
-            sortedGroupMembers.map((member) => (
-              <HStack key={member} gap="2" minW="0">
-                <Badge colorPalette={member === selfUid ? 'teal' : 'gray'} flexShrink="0">
-                  {member === selfUid ? t('console.chat.you') : t('console.sidebar.peer')}
-                </Badge>
-                <Text fontSize="xs" color="gray.600" lineClamp={1} overflowWrap="anywhere" minW="0">
-                  {member}
-                </Text>
-              </HStack>
-            ))
-          )}
-        </VStack>
-      </Stack>
     </Box>
   );
 }

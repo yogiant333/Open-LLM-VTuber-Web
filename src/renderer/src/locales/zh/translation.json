@@ -96,9 +96,12 @@
     },
     "settings": {
       "title": "数字人设置",
+      "live2dModel": "Live2D 形象",
+      "live2dModelHelper": "选择后保存，会在 Live2D 舞台中切换模型。",
       "live2dDescription": "模型选择沿用现有角色配置和 set-model-and-conf 流程；当前渲染器为 {{mode}}，状态为 {{status}}。",
       "serviceUrl": "服务 URL",
       "avatarId": "Avatar ID",
+      "loadingOptions": "正在加载选项...",
       "useStun": "使用 STUN",
       "useStunHelper": "远端 WebRTC 连接需要穿透时开启。",
       "testLoading": "测试中",
@@ -106,7 +109,14 @@
       "testSuccess": "LiveTalking 连接成功。",
       "testError": "LiveTalking 连接失败：{{message}}",
       "pixelStreamingUrl": "Pixel Streaming URL",
-      "pixelStreamingHelper": "用于在数字人舞台中加载 UE5 Pixel Streaming 页面。"
+      "pixelStreamingHelper": "用于在数字人舞台中加载 UE5 Pixel Streaming 页面。",
+      "ttsSection": "语音合成",
+      "ttsLoading": "正在读取 TTS 配置...",
+      "ttsProvider": "TTS 提供方",
+      "ttsProviderHelper": "Edge TTS 当前连接超时，可以切换到本地或 OpenAI 兼容 TTS。保存后会自动重连会话。",
+      "ttsUnsupported": "该 TTS 提供方暂不支持在前端编辑字段，可先在 conf.yaml 中配置。",
+      "ttsLoadError": "读取 TTS 配置失败：{{message}}",
+      "ttsSaveError": "保存 TTS 配置失败：{{message}}"
     },
     "stage": {
       "live2dMountedTitle": "Live2D 已连接",

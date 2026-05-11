@@ -99,9 +99,12 @@
     },
     "settings": {
       "title": "Digital human settings",
+      "live2dModel": "Live2D avatar",
+      "live2dModelHelper": "Save after selecting to switch the model used in the Live2D stage.",
       "live2dDescription": "Model selection uses the existing character configuration and set-model-and-conf flow; current renderer is {{mode}}, status is {{status}}.",
       "serviceUrl": "Service URL",
       "avatarId": "Avatar ID",
+      "loadingOptions": "Loading options...",
       "useStun": "Use STUN",
       "useStunHelper": "Enable this when remote WebRTC connections need NAT traversal.",
       "testLoading": "Testing",
@@ -109,7 +112,14 @@
       "testSuccess": "LiveTalking connected.",
       "testError": "LiveTalking connection failed: {{message}}",
       "pixelStreamingUrl": "Pixel Streaming URL",
-      "pixelStreamingHelper": "Used to load the UE5 Pixel Streaming page in the digital human stage."
+      "pixelStreamingHelper": "Used to load the UE5 Pixel Streaming page in the digital human stage.",
+      "ttsSection": "Text to speech",
+      "ttsLoading": "Loading TTS configuration...",
+      "ttsProvider": "TTS provider",
+      "ttsProviderHelper": "Edge TTS is timing out in this environment. Switch to a local or OpenAI-compatible TTS provider. Saving reconnects the session automatically.",
+      "ttsUnsupported": "This TTS provider cannot be edited in the frontend yet. Configure it in conf.yaml.",
+      "ttsLoadError": "Failed to load TTS configuration: {{message}}",
+      "ttsSaveError": "Failed to save TTS configuration: {{message}}"
     },
     "stage": {
       "live2dMountedTitle": "Live2D connected",

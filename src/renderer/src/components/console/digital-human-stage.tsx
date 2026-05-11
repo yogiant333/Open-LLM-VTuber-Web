@@ -8,33 +8,33 @@ import {
   Stack,
   Text,
   VStack,
-} from '@chakra-ui/react';
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Live2D } from '@/components/canvas/live2d';
-import { useAvatarRenderer } from '@/context/avatar-renderer-context';
-import { AvatarRendererMode } from '@/types/avatar-renderer';
+} from "@chakra-ui/react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Live2D } from "@/components/canvas/live2d";
+import { useAvatarRenderer } from "@/context/avatar-renderer-context";
+import { AvatarRendererMode } from "@/types/avatar-renderer";
 
 const rendererModes: Array<{ mode: AvatarRendererMode; label: string }> = [
-  { mode: 'live2d', label: 'Live2D' },
-  { mode: 'livetalking', label: 'LiveTalking' },
-  { mode: 'ue5', label: 'UE5' },
+  { mode: "live2d", label: "Live2D" },
+  { mode: "livetalking", label: "LiveTalking" },
+  { mode: "ue5", label: "UE5" },
 ];
 
 function getStatusPalette(status: string) {
-  if (status === 'error') {
-    return 'red';
+  if (status === "error") {
+    return "red";
   }
 
-  if (status === 'ready' || status === 'speaking') {
-    return 'teal';
+  if (status === "ready" || status === "speaking") {
+    return "teal";
   }
 
-  if (status === 'connecting') {
-    return 'blue';
+  if (status === "connecting") {
+    return "blue";
   }
 
-  return 'gray';
+  return "gray";
 }
 
 function LiveTalkingVideo() {
@@ -64,11 +64,11 @@ function LiveTalkingVideo() {
       playsInline
       controls={false}
       style={{
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover',
-        background: '#111827',
-        display: 'block',
+        width: "100%",
+        height: "100%",
+        objectFit: "cover",
+        background: "#111827",
+        display: "block",
       }}
     />
   );
@@ -81,8 +81,10 @@ function Live2DStageSlot() {
 
   useEffect(() => {
     const updateMountState = () => {
-      const existingCanvas = document.getElementById('canvas');
-      setCanMountLive2D(!existingCanvas || Boolean(hostRef.current?.contains(existingCanvas)));
+      const existingCanvas = document.getElementById("canvas");
+      setCanMountLive2D(
+        !existingCanvas || Boolean(hostRef.current?.contains(existingCanvas)),
+      );
     };
 
     updateMountState();
@@ -103,10 +105,15 @@ function Live2DStageSlot() {
       ) : (
         <VStack h="100%" justify="center" gap="2" px="6" textAlign="center">
           <Text fontWeight="semibold" color="gray.700">
-            {t('console.stage.live2dMountedTitle')}
+            {t("console.stage.live2dMountedTitle")}
           </Text>
-          <Text fontSize="sm" color="gray.500" maxW="420px" overflowWrap="anywhere">
-            {t('console.stage.live2dMountedDescription')}
+          <Text
+            fontSize="sm"
+            color="gray.500"
+            maxW="420px"
+            overflowWrap="anywhere"
+          >
+            {t("console.stage.live2dMountedDescription")}
           </Text>
         </VStack>
       )}
@@ -127,11 +134,12 @@ export function DigitalHumanStage() {
     setUe5Config,
     connectLiveTalking,
   } = useAvatarRenderer();
-  const isConnectingLiveTalking = mode === 'livetalking' && status === 'connecting';
+  const isConnectingLiveTalking =
+    mode === "livetalking" && status === "connecting";
 
   const handleConnectLiveTalking = () => {
     connectLiveTalking().catch((error) => {
-      console.error('LiveTalking connection failed:', error);
+      console.error("LiveTalking connection failed:", error);
     });
   };
 
@@ -148,9 +156,9 @@ export function DigitalHumanStage() {
       flexDirection="column"
     >
       <Stack
-        direction={{ base: 'column', md: 'row' }}
+        direction={{ base: "column", md: "row" }}
         justify="space-between"
-        align={{ base: 'stretch', md: 'flex-start' }}
+        align={{ base: "stretch", md: "flex-start" }}
         gap="3"
         px="4"
         py="3"
@@ -165,8 +173,8 @@ export function DigitalHumanStage() {
               minW="0"
               px="3"
               whiteSpace="nowrap"
-              variant={mode === item.mode ? 'solid' : 'outline'}
-              colorPalette={mode === item.mode ? 'teal' : 'gray'}
+              variant={mode === item.mode ? "solid" : "outline"}
+              colorPalette={mode === item.mode ? "teal" : "gray"}
               onClick={() => setMode(item.mode)}
             >
               {item.label}
@@ -175,10 +183,10 @@ export function DigitalHumanStage() {
         </HStack>
         <HStack
           gap="2"
-          justify={{ base: 'flex-start', md: 'flex-end' }}
+          justify={{ base: "flex-start", md: "flex-end" }}
           minW="0"
-          maxW={{ base: '100%', md: '55%' }}
-          flex={{ base: 'initial', md: '1' }}
+          maxW={{ base: "100%", md: "55%" }}
+          flex={{ base: "initial", md: "1" }}
           flexWrap="wrap"
         >
           <Badge colorPalette={getStatusPalette(status)} flexShrink="0">
@@ -186,7 +194,7 @@ export function DigitalHumanStage() {
           </Badge>
           <Text
             fontSize="xs"
-            color={status === 'error' ? 'red.600' : 'gray.600'}
+            color={status === "error" ? "red.600" : "gray.600"}
             lineClamp={2}
             textAlign="right"
             overflowWrap="anywhere"
@@ -196,11 +204,24 @@ export function DigitalHumanStage() {
         </HStack>
       </Stack>
 
-      <Box flex="1" minH="0" bg="gray.50" position="relative">
-        {mode === 'live2d' && <Live2DStageSlot />}
+      <Box flex="1" minH="0" bg="gray.50" position="relative" overflow="hidden">
+        <Box
+          position="absolute"
+          inset="0"
+          visibility={mode === "live2d" ? "visible" : "hidden"}
+          pointerEvents={mode === "live2d" ? "auto" : "none"}
+        >
+          <Live2DStageSlot />
+        </Box>
 
-        {mode === 'livetalking' && (
-          <VStack h="100%" gap="0" align="stretch">
+        {mode === "livetalking" && (
+          <VStack
+            h="100%"
+            gap="0"
+            align="stretch"
+            position="absolute"
+            inset="0"
+          >
             <Box flex="1" w="100%" minH="0" position="relative">
               <LiveTalkingVideo />
               {!liveTalkingStream && (
@@ -217,8 +238,8 @@ export function DigitalHumanStage() {
                   {isConnectingLiveTalking && <Spinner size="sm" />}
                   <Text fontSize="sm" fontWeight="semibold">
                     {isConnectingLiveTalking
-                      ? t('console.stage.liveTalkingConnecting')
-                      : t('console.stage.liveTalkingDisconnected')}
+                      ? t("console.stage.liveTalkingConnecting")
+                      : t("console.stage.liveTalkingDisconnected")}
                   </Text>
                   <Text fontSize="xs" color="gray.200" lineClamp={2}>
                     {statusMessage}
@@ -244,28 +265,44 @@ export function DigitalHumanStage() {
                 whiteSpace="normal"
                 lineHeight="1.2"
               >
-                {t('console.stage.connectLiveTalking')}
+                {t("console.stage.connectLiveTalking")}
               </Button>
-              <Text fontSize="sm" color="gray.600" minW="0" lineClamp={2} overflowWrap="anywhere">
+              <Text
+                fontSize="sm"
+                color="gray.600"
+                minW="0"
+                lineClamp={2}
+                overflowWrap="anywhere"
+              >
                 {liveTalking.serviceUrl} · {liveTalking.avatarId}
               </Text>
             </HStack>
           </VStack>
         )}
 
-        {mode === 'ue5' && (
-          <VStack h="100%" p="6" gap="4" align="stretch" minH="0">
+        {mode === "ue5" && (
+          <VStack
+            h="100%"
+            p="6"
+            gap="4"
+            align="stretch"
+            minH="0"
+            position="absolute"
+            inset="0"
+          >
             <VStack gap="1" textAlign="center" flexShrink="0">
               <Text fontWeight="semibold" color="gray.700">
-                {t('console.stage.ue5PendingTitle')}
+                {t("console.stage.ue5PendingTitle")}
               </Text>
               <Text fontSize="sm" color="gray.500">
-                {t('console.stage.ue5PendingDescription')}
+                {t("console.stage.ue5PendingDescription")}
               </Text>
             </VStack>
             <Input
               value={ue5.pixelStreamingUrl}
-              onChange={(event) => setUe5Config({ pixelStreamingUrl: event.target.value })}
+              onChange={(event) =>
+                setUe5Config({ pixelStreamingUrl: event.target.value })
+              }
               placeholder="http://localhost:80"
               maxW="420px"
               alignSelf="center"
@@ -278,10 +315,10 @@ export function DigitalHumanStage() {
                   src={ue5.pixelStreamingUrl}
                   title="UE5 Pixel Streaming"
                   style={{
-                    width: '100%',
-                    height: '100%',
+                    width: "100%",
+                    height: "100%",
                     border: 0,
-                    display: 'block',
+                    display: "block",
                   }}
                 />
               </Box>
