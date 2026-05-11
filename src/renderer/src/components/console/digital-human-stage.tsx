@@ -306,7 +306,7 @@ export function DigitalHumanStage() {
                   pixelStreamingUrl: event.target.value,
                 })
               }
-              placeholder="http://localhost:80"
+              placeholder="http://127.0.0.1:80"
               maxW="420px"
               alignSelf="center"
               bg="white"

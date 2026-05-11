@@ -41,7 +41,7 @@ export const defaultAvatarRendererState: AvatarRendererState = {
     useStun: false,
   },
   ue5: {
-    pixelStreamingUrl: "",
+    pixelStreamingUrl: "http://127.0.0.1:80",
     websocketUrl: "ws://127.0.0.1:10002",
     username: "User",
   },

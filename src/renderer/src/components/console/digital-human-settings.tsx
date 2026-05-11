@@ -869,7 +869,7 @@ export function DigitalHumanSettings({
                       pixelStreamingUrl: event.target.value,
                     }))
                   }
-                  placeholder="http://localhost:80"
+                  placeholder="http://127.0.0.1:80"
                   bg="white"
                   minW="0"
                   w="100%"
