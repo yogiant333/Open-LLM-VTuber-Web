@@ -27,6 +27,12 @@ export interface AudioPayload {
   actions?: Actions;
 }
 
+export interface UeAvatarClientStatusPayload {
+  username: string;
+  output: boolean;
+  remote_address: string;
+}
+
 export interface Message {
   id: string;
   content: string;
@@ -78,6 +84,8 @@ export interface MessageEvent {
   forwarded?: boolean;
   display_text?: DisplayText;
   live2d_model?: string;
+  connected_clients?: number;
+  clients?: UeAvatarClientStatusPayload[];
   browser_view?: {
     debuggerFullscreenUrl: string;
     debuggerUrl: string;

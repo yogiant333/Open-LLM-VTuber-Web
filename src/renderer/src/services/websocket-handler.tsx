@@ -66,6 +66,7 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
     consumeLiveTalkingAudio,
     consumeUeAudio,
     finishUeAudio,
+    setUeConnectionStatus,
   } = useAvatarRenderer();
 
   useEffect(() => {
@@ -342,6 +343,12 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
             duration: 2000,
           });
           break;
+        case "ue-avatar-status":
+          setUeConnectionStatus({
+            connectedClients: message.connected_clients ?? 0,
+            clients: message.clients ?? [],
+          });
+          break;
         case "backend-synth-complete":
           if (avatarMode === "ue5") {
             audioTaskQueue.addTask(() => finishUeAudio());
@@ -421,6 +428,7 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
       setSelfUid,
       setGroupMembers,
       setIsOwner,
+      setUeConnectionStatus,
       backendSynthComplete,
       setBackendSynthComplete,
       clearResponse,

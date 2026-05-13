@@ -12,6 +12,7 @@ import { LiveTalkingClient } from "@/services/livetalking-client";
 import { UeAvatarClient } from "@/services/ue-avatar-client";
 import {
   AvatarAudioMessage,
+  UeAvatarConnectionStatus,
   AvatarRendererMode,
   AvatarRendererState,
   LiveTalkingConfig,
@@ -25,6 +26,7 @@ interface AvatarRendererContextValue extends AvatarRendererState {
   setMode: (mode: AvatarRendererMode) => void;
   setLiveTalkingConfig: (config: LiveTalkingConfig) => void;
   setUe5Config: (config: Ue5Config) => void;
+  setUeConnectionStatus: (status: UeAvatarConnectionStatus) => void;
   connectLiveTalking: () => Promise<void>;
   consumeLiveTalkingAudio: (message: AvatarAudioMessage) => Promise<void>;
   consumeUeAudio: (
@@ -157,6 +159,16 @@ export function AvatarRendererProvider({
       }));
     },
     [disconnectUeAvatar, setState],
+  );
+
+  const setUeConnectionStatus = useCallback(
+    (status: UeAvatarConnectionStatus) => {
+      setState((current) => ({
+        ...current,
+        ueConnection: status,
+      }));
+    },
+    [setState],
   );
 
   const connectLiveTalkingClient =
@@ -463,6 +475,7 @@ export function AvatarRendererProvider({
       setMode,
       setLiveTalkingConfig,
       setUe5Config,
+      setUeConnectionStatus,
       connectLiveTalking,
       consumeLiveTalkingAudio,
       consumeUeAudio,
@@ -478,6 +491,7 @@ export function AvatarRendererProvider({
       setMode,
       setLiveTalkingConfig,
       setUe5Config,
+      setUeConnectionStatus,
       connectLiveTalking,
       consumeLiveTalkingAudio,
       consumeUeAudio,

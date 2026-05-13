@@ -13,7 +13,10 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Live2D } from "@/components/canvas/live2d";
 import { useAvatarRenderer } from "@/context/avatar-renderer-context";
-import { AvatarRendererMode } from "@/types/avatar-renderer";
+import {
+  AvatarRendererMode,
+  UeAvatarConnectionStatus,
+} from "@/types/avatar-renderer";
 
 const rendererModes: Array<{ mode: AvatarRendererMode; label: string }> = [
   { mode: "live2d", label: "Live2D" },
@@ -35,6 +38,24 @@ function getStatusPalette(status: string) {
   }
 
   return "gray";
+}
+
+function getUeConnectionText(ueConnection: UeAvatarConnectionStatus) {
+  if (ueConnection.connectedClients <= 0) {
+    return "ws://127.0.0.1:10002";
+  }
+
+  return ueConnection.clients
+    .map((client) => `${client.username}@${client.remote_address}`)
+    .join(", ");
+}
+
+function getPixelStreamingHelpText(pixelStreamingUrl: string) {
+  if (!pixelStreamingUrl.trim()) {
+    return "未配置 Pixel Streaming 地址";
+  }
+
+  return `Pixel Streaming 页面：${pixelStreamingUrl.trim()}`;
 }
 
 function LiveTalkingVideo() {
@@ -129,6 +150,7 @@ export function DigitalHumanStage() {
     statusMessage,
     liveTalking,
     ue5,
+    ueConnection,
     liveTalkingStream,
     setMode,
     setUe5Config,
@@ -201,6 +223,31 @@ export function DigitalHumanStage() {
           >
             {statusMessage}
           </Text>
+          {mode === "ue5" && (
+            <>
+              <Badge
+                colorPalette={
+                  ueConnection.connectedClients > 0 ? "teal" : "red"
+                }
+                flexShrink="0"
+              >
+                {ueConnection.connectedClients > 0
+                  ? "UE connected"
+                  : "UE disconnected"}
+              </Badge>
+              <Text
+                fontSize="xs"
+                color={
+                  ueConnection.connectedClients > 0 ? "teal.700" : "gray.500"
+                }
+                lineClamp={1}
+                textAlign="right"
+                overflowWrap="anywhere"
+              >
+                {getUeConnectionText(ueConnection)}
+              </Text>
+            </>
+          )}
         </HStack>
       </Stack>
 
@@ -298,6 +345,47 @@ export function DigitalHumanStage() {
                 {t("console.stage.ue5PendingDescription")}
               </Text>
             </VStack>
+            <HStack
+              w="100%"
+              maxW="520px"
+              alignSelf="center"
+              justify="space-between"
+              gap="3"
+              px="3"
+              py="2"
+              bg="white"
+              border="1px solid"
+              borderColor={
+                ueConnection.connectedClients > 0 ? "teal.200" : "red.200"
+              }
+              borderRadius="6px"
+              flexShrink="0"
+            >
+              <HStack gap="2" flexShrink="0">
+                <Text fontSize="sm" fontWeight="semibold" color="gray.700">
+                  UE 连接
+                </Text>
+                <Badge
+                  colorPalette={
+                    ueConnection.connectedClients > 0 ? "teal" : "red"
+                  }
+                >
+                  {ueConnection.connectedClients > 0 ? "已连接" : "未连接"}
+                </Badge>
+              </HStack>
+              <Text
+                fontSize="xs"
+                color={
+                  ueConnection.connectedClients > 0 ? "teal.700" : "gray.500"
+                }
+                textAlign="right"
+                lineClamp={1}
+                overflowWrap="anywhere"
+                minW="0"
+              >
+                {getUeConnectionText(ueConnection)}
+              </Text>
+            </HStack>
             <Input
               value={ue5.pixelStreamingUrl}
               onChange={(event) =>
@@ -313,10 +401,18 @@ export function DigitalHumanStage() {
               flexShrink="0"
             />
             {ue5.pixelStreamingUrl && (
-              <Box w="100%" flex="1" minH="0" bg="black" overflow="hidden">
+              <Box
+                w="100%"
+                flex="1"
+                minH="0"
+                bg="black"
+                overflow="hidden"
+                position="relative"
+              >
                 <iframe
                   src={ue5.pixelStreamingUrl}
                   title="UE5 Pixel Streaming"
+                  sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
                   style={{
                     width: "100%",
                     height: "100%",
@@ -324,6 +420,22 @@ export function DigitalHumanStage() {
                     display: "block",
                   }}
                 />
+                <Text
+                  position="absolute"
+                  left="3"
+                  bottom="3"
+                  maxW="calc(100% - 24px)"
+                  px="2"
+                  py="1"
+                  bg="rgba(17, 24, 39, 0.78)"
+                  color="white"
+                  fontSize="xs"
+                  lineClamp={1}
+                  overflowWrap="anywhere"
+                  pointerEvents="none"
+                >
+                  {getPixelStreamingHelpText(ue5.pixelStreamingUrl)}
+                </Text>
               </Box>
             )}
           </VStack>
