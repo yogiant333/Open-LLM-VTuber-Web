@@ -76,7 +76,12 @@
       "turnMicOn": "打开麦克风",
       "interruptOrTriggerAi": "打断或触发 AI",
       "inputPlaceholder": "输入您的消息...",
-      "sendMessage": "发送消息"
+      "sendMessage": "发送消息",
+      "liveVoice": "语音在线",
+      "voiceIdle": "语音待机",
+      "speechDetected": "检测到语音",
+      "agentState": "Agent：{{state}}",
+      "reconnect": "重连"
     },
     "sidebar": {
       "noMessages": "暂无消息",

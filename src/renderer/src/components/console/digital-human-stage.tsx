@@ -412,7 +412,6 @@ export function DigitalHumanStage() {
                 <iframe
                   src={ue5.pixelStreamingUrl}
                   title="UE5 Pixel Streaming"
-                  sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
                   style={{
                     width: "100%",
                     height: "100%",

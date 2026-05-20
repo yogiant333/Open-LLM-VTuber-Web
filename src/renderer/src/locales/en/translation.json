@@ -79,7 +79,12 @@
       "turnMicOn": "Turn microphone on",
       "interruptOrTriggerAi": "Interrupt or trigger AI",
       "inputPlaceholder": "Type your message...",
-      "sendMessage": "Send message"
+      "sendMessage": "Send message",
+      "liveVoice": "Voice live",
+      "voiceIdle": "Voice idle",
+      "speechDetected": "Speech detected",
+      "agentState": "Agent: {{state}}",
+      "reconnect": "Reconnect"
     },
     "sidebar": {
       "noMessages": "No messages",
