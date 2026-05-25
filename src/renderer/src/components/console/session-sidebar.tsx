@@ -26,7 +26,12 @@ function formatTimestamp(timestamp: string | null, emptyText: string, locale: Lo
     return emptyText;
   }
 
-  return formatDistanceToNow(new Date(timestamp), { addSuffix: true, locale });
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) {
+    return emptyText;
+  }
+
+  return formatDistanceToNow(date, { addSuffix: true, locale });
 }
 
 function SessionItem({
