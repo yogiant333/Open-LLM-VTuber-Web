@@ -3,8 +3,13 @@ import React, { useContext, useCallback } from 'react';
 import { wsService } from '@/services/websocket-service';
 import { useLocalStorage } from '@/hooks/utils/use-local-storage';
 
-const DEFAULT_WS_URL = 'ws://127.0.0.1:18080/client-ws';
-const DEFAULT_BASE_URL = 'http://127.0.0.1:18080';
+const LOCAL_DEFAULT_WS_URL = 'ws://127.0.0.1:18080/client-ws';
+const LOCAL_DEFAULT_BASE_URL = 'http://127.0.0.1:18080';
+const DEFAULT_BACKEND_HOST = window.location.hostname || '127.0.0.1';
+const DEFAULT_BACKEND_PORT = import.meta.env.VITE_BACKEND_PORT || '18080';
+const DEFAULT_WS_PROTOCOL = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const DEFAULT_WS_URL = `${DEFAULT_WS_PROTOCOL}//${DEFAULT_BACKEND_HOST}:${DEFAULT_BACKEND_PORT}/client-ws`;
+const DEFAULT_BASE_URL = `${window.location.protocol}//${DEFAULT_BACKEND_HOST}:${DEFAULT_BACKEND_PORT}`;
 const PREVIOUS_DEFAULT_WS_URL = 'ws://127.0.0.1:12393/client-ws';
 const PREVIOUS_DEFAULT_BASE_URL = 'http://127.0.0.1:12393';
 const TEMP_DEFAULT_WS_URL = 'ws://127.0.0.1:12394/client-ws';
@@ -12,6 +17,24 @@ const TEMP_DEFAULT_BASE_URL = 'http://127.0.0.1:12394';
 
 function migrateDefaultUrl(value: string, previousDefault: string, nextDefault: string) {
   return value === previousDefault ? nextDefault : value;
+}
+
+function migrateSameHostDefaultPort(value: string, nextDefault: string) {
+  try {
+    const stored = new URL(value);
+    const next = new URL(nextDefault);
+    if (
+      stored.hostname === next.hostname &&
+      stored.port === '18080' &&
+      stored.pathname === next.pathname
+    ) {
+      return nextDefault;
+    }
+  } catch {
+    return value;
+  }
+
+  return value;
 }
 
 export interface HistoryInfo {
@@ -59,12 +82,20 @@ export function WebSocketProvider({ children }: { children: React.ReactNode }) {
   const [rawWsUrl, setWsUrl] = useLocalStorage('wsUrl', DEFAULT_WS_URL);
   const [rawBaseUrl, setBaseUrl] = useLocalStorage('baseUrl', DEFAULT_BASE_URL);
   const wsUrl = migrateDefaultUrl(
-    migrateDefaultUrl(rawWsUrl, PREVIOUS_DEFAULT_WS_URL, DEFAULT_WS_URL),
+    migrateSameHostDefaultPort(migrateDefaultUrl(
+      migrateDefaultUrl(rawWsUrl, LOCAL_DEFAULT_WS_URL, DEFAULT_WS_URL),
+      PREVIOUS_DEFAULT_WS_URL,
+      DEFAULT_WS_URL,
+    ), DEFAULT_WS_URL),
     TEMP_DEFAULT_WS_URL,
     DEFAULT_WS_URL,
   );
   const baseUrl = migrateDefaultUrl(
-    migrateDefaultUrl(rawBaseUrl, PREVIOUS_DEFAULT_BASE_URL, DEFAULT_BASE_URL),
+    migrateSameHostDefaultPort(migrateDefaultUrl(
+      migrateDefaultUrl(rawBaseUrl, LOCAL_DEFAULT_BASE_URL, DEFAULT_BASE_URL),
+      PREVIOUS_DEFAULT_BASE_URL,
+      DEFAULT_BASE_URL,
+    ), DEFAULT_BASE_URL),
     TEMP_DEFAULT_BASE_URL,
     DEFAULT_BASE_URL,
   );
