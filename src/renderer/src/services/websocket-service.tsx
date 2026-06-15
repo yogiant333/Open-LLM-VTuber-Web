@@ -33,6 +33,24 @@ export interface UeAvatarClientStatusPayload {
   remote_address: string;
 }
 
+export interface KwsRuntimeConfig {
+  enabled: boolean;
+  requested_enabled?: boolean;
+  model_ready?: boolean;
+  vad_ready?: boolean;
+  wake_words?: string[];
+  sample_rate?: number;
+  channels?: number;
+  audio_format?: string;
+  frame_ms?: number;
+  pre_roll_ms?: number;
+  cooldown_seconds?: number;
+  listen_timeout_seconds?: number;
+  active_timeout_seconds?: number;
+  keywords_score?: number;
+  keywords_threshold?: number;
+}
+
 export interface Message {
   id: string;
   content: string;
@@ -86,6 +104,10 @@ export interface MessageEvent {
   live2d_model?: string;
   connected_clients?: number;
   clients?: UeAvatarClientStatusPayload[];
+  kws_config?: KwsRuntimeConfig;
+  keyword?: string;
+  confidence?: number;
+  source?: string;
   browser_view?: {
     debuggerFullscreenUrl: string;
     debuggerUrl: string;

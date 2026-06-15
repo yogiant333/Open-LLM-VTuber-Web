@@ -7,6 +7,8 @@ import { MicVAD } from '@ricky0123/vad-web';
 import { useInterrupt } from '@/components/canvas/live2d';
 import { audioTaskQueue } from '@/utils/task-queue';
 import { useSendAudio } from '@/hooks/utils/use-send-audio';
+import { useWebSocket } from '@/context/websocket-context';
+import { KwsRuntimeConfig } from '@/services/websocket-service';
 import { SubtitleContext } from './subtitle-context';
 import { AiStateContext, AiState } from './ai-state-context';
 import { useLocalStorage } from '@/hooks/utils/use-local-storage';
@@ -73,6 +75,9 @@ interface VADState {
 
   /** Set auto start microphone when conversation ends state */
   setAutoStartMicOnConvEnd: (value: boolean) => void;
+
+  /** Configure backend KWS audio mode */
+  setKwsConfig: (value: KwsRuntimeConfig | null) => void;
 }
 
 /**
@@ -90,6 +95,36 @@ const DEFAULT_VAD_STATE = {
   autoStartMicOn: false,
   autoStartMicOnConvEnd: false,
 };
+
+function isMicrophoneCaptureAvailable() {
+  return Boolean(navigator.mediaDevices?.getUserMedia);
+}
+
+function getMicrophoneUnavailableReason() {
+  if (window.isSecureContext) {
+    return 'Microphone capture is unavailable in this browser.';
+  }
+
+  return 'Microphone capture requires HTTPS when accessing from a LAN address. Use https:// or open the app on localhost.';
+}
+
+function resampleFloat32(input: Float32Array, sourceRate: number, targetRate: number) {
+  if (sourceRate === targetRate) {
+    return input;
+  }
+
+  const ratio = sourceRate / targetRate;
+  const outputLength = Math.floor(input.length / ratio);
+  const output = new Float32Array(outputLength);
+  for (let index = 0; index < outputLength; index += 1) {
+    const sourceIndex = index * ratio;
+    const left = Math.floor(sourceIndex);
+    const right = Math.min(left + 1, input.length - 1);
+    const weight = sourceIndex - left;
+    output[index] = input[left] * (1 - weight) + input[right] * weight;
+  }
+  return output;
+}
 
 /**
  * Create the VAD context
@@ -138,6 +173,7 @@ export function VADProvider({ children }: { children: React.ReactNode }) {
   // External hooks and contexts
   const { interrupt } = useInterrupt();
   const { sendAudioPartition } = useSendAudio();
+  const { sendMessage } = useWebSocket();
   const { setSubtitleText } = useContext(SubtitleContext)!;
   const { aiState, setAiState } = useContext(AiStateContext)!;
 
@@ -149,6 +185,14 @@ export function VADProvider({ children }: { children: React.ReactNode }) {
   const setAiStateRef = useRef(setAiState);
 
   const isProcessingRef = useRef(false);
+  const kwsConfigRef = useRef<KwsRuntimeConfig | null>(null);
+  const kwsCaptureRef = useRef<{
+    audioContext: AudioContext;
+    source: MediaStreamAudioSourceNode;
+    processor: ScriptProcessorNode;
+    stream: MediaStream;
+    pending: number[];
+  } | null>(null);
 
   // Update refs when dependencies change
   useEffect(() => {
@@ -295,11 +339,76 @@ export function VADProvider({ children }: { children: React.ReactNode }) {
     newVAD.start();
   };
 
+  const startKwsMic = useCallback(async () => {
+    const config = kwsConfigRef.current;
+    if (!config?.enabled || kwsCaptureRef.current) {
+      return;
+    }
+
+    const targetSampleRate = config.sample_rate || 16000;
+    const frameMs = config.frame_ms || 40;
+    const frameSamples = Math.max(1, Math.round(targetSampleRate * frameMs / 1000));
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    });
+    const AudioContextCtor = window.AudioContext || (window as any).webkitAudioContext;
+    const audioContext = new AudioContextCtor();
+    const source = audioContext.createMediaStreamSource(stream);
+    const processor = audioContext.createScriptProcessor(2048, 1, 1);
+    const pending: number[] = [];
+
+    processor.onaudioprocess = (event) => {
+      const input = event.inputBuffer.getChannelData(0);
+      const resampled = resampleFloat32(input, audioContext.sampleRate, targetSampleRate);
+      for (let index = 0; index < resampled.length; index += 1) {
+        pending.push(resampled[index]);
+      }
+
+      while (pending.length >= frameSamples) {
+        const frame = pending.splice(0, frameSamples);
+        sendMessage({
+          type: "raw-audio-data",
+          audio_format: "pcm_f32le",
+          sample_rate: targetSampleRate,
+          channels: 1,
+          frame_ms: frameMs,
+          audio: frame,
+        });
+      }
+    };
+
+    source.connect(processor);
+    processor.connect(audioContext.destination);
+    kwsCaptureRef.current = {
+      audioContext,
+      source,
+      processor,
+      stream,
+      pending,
+    };
+  }, [sendMessage]);
+
   /**
    * Start microphone and VAD processing
    */
   const startMic = useCallback(async () => {
     try {
+      if (!isMicrophoneCaptureAvailable()) {
+        throw new Error(getMicrophoneUnavailableReason());
+      }
+
+      if (kwsConfigRef.current?.enabled) {
+        console.log('Starting KWS microphone stream');
+        await startKwsMic();
+        setMicOn(true);
+        return;
+      }
+
       if (!vadRef.current) {
         console.log('Initializing VAD');
         await initVAD();
@@ -316,13 +425,21 @@ export function VADProvider({ children }: { children: React.ReactNode }) {
         duration: 2000,
       });
     }
-  }, [t]);
+  }, [t, startKwsMic]);
 
   /**
    * Stop microphone and VAD processing
    */
   const stopMic = useCallback(() => {
     console.log('Stopping VAD');
+    if (kwsCaptureRef.current) {
+      const capture = kwsCaptureRef.current;
+      capture.processor.disconnect();
+      capture.source.disconnect();
+      capture.audioContext.close();
+      capture.stream.getTracks().forEach((track) => track.stop());
+      kwsCaptureRef.current = null;
+    }
     if (vadRef.current) {
       vadRef.current.pause();
       vadRef.current.destroy();
@@ -357,6 +474,10 @@ export function VADProvider({ children }: { children: React.ReactNode }) {
     forceUpdate();
   }, []);
 
+  const setKwsConfig = useCallback((value: KwsRuntimeConfig | null) => {
+    kwsConfigRef.current = value;
+  }, []);
+
   // Memoized context value
   const contextValue = useMemo(
     () => ({
@@ -374,6 +495,7 @@ export function VADProvider({ children }: { children: React.ReactNode }) {
       setAutoStartMicOn,
       autoStartMicOnConvEnd: autoStartMicOnConvEndRef.current,
       setAutoStartMicOnConvEnd,
+      setKwsConfig,
     }),
     [
       micOn,
@@ -381,6 +503,7 @@ export function VADProvider({ children }: { children: React.ReactNode }) {
       stopMic,
       settings,
       updateSettings,
+      setKwsConfig,
     ],
   );
 

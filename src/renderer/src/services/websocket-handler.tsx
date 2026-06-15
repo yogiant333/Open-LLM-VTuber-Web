@@ -57,7 +57,12 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
     ModelInfo | undefined
   >(undefined);
   const { setSelfUid, setGroupMembers, setIsOwner } = useGroup();
-  const { startMic, stopMic, autoStartMicOnConvEnd } = useVAD();
+  const {
+    startMic,
+    stopMic,
+    autoStartMicOnConvEnd,
+    setKwsConfig,
+  } = useVAD();
   const autoStartMicOnConvEndRef = useRef(autoStartMicOnConvEnd);
   const { interrupt } = useInterrupt();
   const { setBrowserViewData } = useBrowser();
@@ -99,6 +104,14 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
           audioTaskQueue.clearQueue();
           clearResponse();
           break;
+        case "wakeup-detected":
+          setAiState("listening");
+          setSubtitleText("已唤醒，请说。");
+          break;
+        case "wakeup-timeout":
+          setAiState("idle");
+          setSubtitleText("");
+          break;
         case "conversation-chain-end":
           audioTaskQueue.addTask(
             () =>
@@ -121,7 +134,7 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
           console.warn("Unknown control command:", controlText);
       }
     },
-    [setAiState, clearResponse, setForceNewMessage, startMic, stopMic],
+    [setAiState, clearResponse, setForceNewMessage, startMic, stopMic, setSubtitleText],
   );
 
   const handleWebSocketMessage = useCallback(
@@ -145,6 +158,9 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
           if (message.client_uid) {
             setSelfUid(message.client_uid);
           }
+          if (message.kws_config) {
+            setKwsConfig(message.kws_config);
+          }
           if (message.model_info) {
             const modelUrl = message.model_info.url.startsWith("http")
               ? message.model_info.url
@@ -161,6 +177,18 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
           // We don't know when the confRef in live2d-config-context will be updated, so we wait for confUid above.
 
           setAiState("idle");
+          break;
+        case "kws-config-state":
+          if (message.kws_config) {
+            setKwsConfig(message.kws_config);
+          }
+          if (message.success === false) {
+            toaster.create({
+              title: message.message ?? "KWS config update failed",
+              type: "error",
+              duration: 3000,
+            });
+          }
           break;
         case "full-text":
           if (message.text) {
@@ -349,6 +377,10 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
             clients: message.clients ?? [],
           });
           break;
+        case "ue-wakeup":
+          setAiState("listening");
+          setSubtitleText(message.keyword ? `已唤醒：${message.keyword}` : "已唤醒");
+          break;
         case "backend-synth-complete":
           if (avatarMode === "ue5") {
             audioTaskQueue.addTask(() => finishUeAudio());
@@ -429,6 +461,7 @@ function WebSocketHandler({ children }: { children: React.ReactNode }) {
       setGroupMembers,
       setIsOwner,
       setUeConnectionStatus,
+      setKwsConfig,
       backendSynthComplete,
       setBackendSynthComplete,
       clearResponse,

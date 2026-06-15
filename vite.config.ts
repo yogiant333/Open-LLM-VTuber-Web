@@ -1,6 +1,16 @@
 import { defineConfig, normalizePath } from 'vite';
 import path from 'path';
+import fs from 'fs';
 import react from '@vitejs/plugin-react-swc';
+
+const httpsKeyPath = process.env.VITE_HTTPS_KEY;
+const httpsCertPath = process.env.VITE_HTTPS_CERT;
+const httpsOptions = httpsKeyPath && httpsCertPath
+  ? {
+    key: fs.readFileSync(httpsKeyPath),
+    cert: fs.readFileSync(httpsCertPath),
+  }
+  : undefined;
 
 const createConfig = async (outDir: string) => ({
   plugins: [
@@ -48,6 +58,7 @@ const createConfig = async (outDir: string) => ({
   base: "./",
   server: {
     port: 3000,
+    https: httpsOptions,
   },
   build: {
     outDir: path.join(__dirname, outDir),
